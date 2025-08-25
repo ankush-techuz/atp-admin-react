@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, User, Settings, Lock, ChevronDown, ChevronUp, HelpCircle, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Users, User, Settings, Lock, ChevronDown, ChevronUp, HelpCircle, FileText, ChevronLeft, ChevronRight, CalendarCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/shared/utils/routes';
 import { useAuth } from '@/shared/contexts/authContext';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useLocation } from 'react-router-dom';
 interface DashboardLayoutProps {
   children: React.ReactNode;
   currentPage: string;
@@ -15,14 +16,11 @@ const sidebarItems = [{
   label: 'User Management',
   icon: Users
 }, {
-  id: ROUTES.staticPages,
-  label: 'Pages Management',
+    id: ROUTES.courses,
+    label: 'Course Management',
   icon: FileText
-}, {
-  id: ROUTES.faqList,
-  label: 'FAQ Management',
-  icon: HelpCircle
-}];
+},
+];
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
   currentPage,
@@ -34,6 +32,50 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     user,
     logout
   } = useAuth();
+  const location = useLocation();
+  const pageMap: { [key: string]: { title: string; description: string } } = {
+    [ROUTES.userList]: { title: 'User Management', description: 'Manage system users and their permissions' },
+    [ROUTES.staticPages]: { title: 'Pages Management', description: 'Edit and organize your website pages' },
+    [ROUTES.faqList]: { title: 'FAQ Management', description: 'Maintain frequently asked questions' },
+    [ROUTES.profile]: { title: 'Profile Settings', description: 'Update your personal information' },
+    [ROUTES.changePassword]: { title: 'Change Password', description: 'Secure your account with a new password' },
+    [ROUTES.courses]: { title: 'Course Management', description: 'Manage courses and course' },
+    [ROUTES.addOns.split('/:')[0]]: { title: 'Add-ons Management', description: 'Manage course add-ons' },
+    [ROUTES.schedules.split('/:')[0]]: { title: 'Schedules Management', description: 'Manage course schedules' },
+    [ROUTES.bookings.split('/:')[0]]: { title: 'Bookings', description: 'Manage all user bookings' },
+  };
+
+  const getActivePageDetails = () => {
+    const currentPath = location.pathname;
+    let bestMatch = { title: 'Dashboard', description: 'Welcome to your dashboard' };
+    let longestMatchLength = 0;
+
+    // Check for exact matches first
+    for (const routeKey in pageMap) {
+      const routePath = routeKey.split('/:')[0];
+      if (currentPath === routePath) {
+        bestMatch = pageMap[routeKey];
+        longestMatchLength = routePath.length;
+        break; // Exact match found, no need to continue
+      }
+    }
+
+    // If no exact match, check for startsWith for dynamic routes
+    if (longestMatchLength === 0) {
+      for (const routeKey in pageMap) {
+        const routePath = routeKey.split('/:')[0];
+        if (currentPath.startsWith(routePath) && routePath.length > longestMatchLength) {
+          bestMatch = pageMap[routeKey];
+          longestMatchLength = routePath.length;
+        }
+      }
+    }
+
+    return bestMatch;
+  };
+
+  const activePageDetails = getActivePageDetails();
+
   return <div className="h-screen bg-gradient-to-br from-slate-50 to-gray-100 flex overflow-hidden">
       {/* Sidebar */}
       <motion.aside initial={false} animate={{
@@ -85,37 +127,45 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
 
         <nav className={`${isSidebarExpanded ? 'p-6' : 'p-4'} space-y-3 flex-1 overflow-y-auto`}>
-          {sidebarItems.map(item => <motion.button key={item.id} onClick={() => onPageChange(item.id)} whileHover={{
-          scale: 1.02
-        }} whileTap={{
-          scale: 0.98
-        }} className={`w-full flex items-center ${isSidebarExpanded ? 'space-x-4 px-5 justify-start' : 'justify-center px-0'} py-4 rounded-xl transition-all duration-200 group ${currentPage === item.id ? 'bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary shadow-sm' : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900 hover:shadow-sm'}`} title={!isSidebarExpanded ? item.label : undefined}>
-              <item.icon className={`w-5 h-5 flex-shrink-0 ${currentPage === item.id ? 'text-primary' : 'text-gray-500 group-hover:text-gray-700'}`} />
-              <AnimatePresence>
-                {isSidebarExpanded && <motion.span initial={{
-              opacity: 0,
-              width: 0
-            }} animate={{
-              opacity: 1,
-              width: 'auto'
-            }} exit={{
-              opacity: 0,
-              width: 0
-            }} transition={{
-              duration: 0.2
-            }} className="font-normal text-medium whitespace-nowrap overflow-hidden">
-                    {item.label}
-                  </motion.span>}
-              </AnimatePresence>
-            </motion.button>)}
+          {sidebarItems.map(item => {
+            const isActive = (item.id === ROUTES.courses && location.pathname.startsWith(item.id)) ||
+                             (item.id === ROUTES.userList && location.pathname.startsWith(ROUTES.bookings)) ||
+                             (location.pathname === item.id);
+
+            return (
+              <motion.button
+                key={item.id}
+                onClick={() => onPageChange(item.id)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`w-full flex items-center ${isSidebarExpanded ? 'space-x-4 px-5 justify-start' : 'justify-center px-0'} py-4 rounded-xl transition-all duration-200 group ${isActive ? 'bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary shadow-sm' : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900 hover:shadow-sm'}`}
+                title={!isSidebarExpanded ? item.label : undefined}
+              >
+                <item.icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-primary' : 'text-gray-500 group-hover:text-gray-700'}`} />
+                <AnimatePresence>
+                  {isSidebarExpanded && (
+                    <motion.span
+                      initial={{ opacity: 0, width: 0 }}
+                      animate={{ opacity: 1, width: 'auto' }}
+                      exit={{ opacity: 0, width: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="font-normal text-medium whitespace-nowrap overflow-hidden"
+                    >
+                      {item.label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            );
+          })}
         </nav>
 
         <div className={`${isSidebarExpanded ? 'p-6' : 'p-4'} border-t border-gray-200/60 flex-shrink-0`}>
           <motion.div onClick={() => isSidebarExpanded && setIsProfileExpanded(!isProfileExpanded)} className={`flex items-center ${isSidebarExpanded ? 'space-x-4' : 'justify-center'} mb-3 ${isSidebarExpanded ? 'cursor-pointer hover:bg-gray-50' : ''} p-3 rounded-xl transition-colors`}>
             <Avatar className="h-11 w-11 border-2 border-gray-200 flex-shrink-0">
-              <AvatarImage src={user?.avatar} alt={user?.name} />
+              <AvatarImage src={user?.avatar} alt={user?.full_name} />
               <AvatarFallback className="bg-gradient-to-r from-primary to-accent text-white font-medium text-sm">
-                {user?.name?.charAt(0)?.toUpperCase() || 'A'}
+                {user?.full_name?.charAt(0)?.toUpperCase() || 'A'}
               </AvatarFallback>
             </Avatar>
             <AnimatePresence>
@@ -133,7 +183,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             }} className="flex-1 min-w-0 overflow-hidden">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{user?.name || 'Admin User'}</p>
+                      <p className="text-sm font-medium text-gray-900 truncate">{user?.full_name || 'Admin User'}</p>
                       <p className="text-xs font-light text-gray-600 truncate">{user?.email || 'admin@example.com'}</p>
                     </div>
                     <div className="flex items-center justify-center ml-2">
@@ -157,11 +207,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           }} transition={{
             duration: 0.2
           }} className="space-y-2 overflow-hidden">
-                <motion.button onClick={() => onPageChange(ROUTES.profile)} whileHover={{
+                {/* <motion.button onClick={() => onPageChange(ROUTES.profile)} whileHover={{
               scale: 1.02
             }} whileTap={{
               scale: 0.98
-            }} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${currentPage === ROUTES.profile ? 'bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary' : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900'}`}>
+            }} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${location.pathname === ROUTES.profile ? 'bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary' : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900'}`}>
                   <User className="w-4 h-4" />
                   <span className="text-sm font-normal">Edit Profile</span>
                 </motion.button>
@@ -170,10 +220,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               scale: 1.02
             }} whileTap={{
               scale: 0.98
-            }} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${currentPage === ROUTES.changePassword ? 'bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary' : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900'}`}>
+            }} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${location.pathname === ROUTES.changePassword ? 'bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary' : 'hover:bg-gray-50 text-gray-700 hover:text-gray-900'}`}>
                   <Lock className="w-4 h-4" />
                   <span className="text-sm font-normal">Change Password</span>
-                </motion.button>
+                </motion.button> */}
 
                 <motion.button onClick={logout} whileHover={{
               scale: 1.02
@@ -198,18 +248,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <header className="bg-white/90 backdrop-blur-md ml-3 mr-3 mt-3 mb-0 rounded-2xl p-6 flex items-center shadow-lg border border-gray-200/50 flex-shrink-0">
           <div>
             <h1 className="text-2xl font-medium text-gray-900">
-              {currentPage === ROUTES.userList && 'User Management'}
-              {currentPage === ROUTES.staticPages && 'Pages Management'}
-              {currentPage === ROUTES.faqList && 'FAQ Management'}
-              {currentPage === ROUTES.profile && 'Profile Settings'}
-              {currentPage === ROUTES.changePassword && 'Change Password'}
+              {activePageDetails.title}
             </h1>
             <p className="text-sm font-light text-gray-600 mt-1">
-              {currentPage === ROUTES.userList && 'Manage system users and their permissions'}
-              {currentPage === ROUTES.staticPages && 'Edit and organize your website pages'}
-              {currentPage === ROUTES.faqList && 'Maintain frequently asked questions'}
-              {currentPage === ROUTES.profile && 'Update your personal information'}
-              {currentPage === ROUTES.changePassword && 'Secure your account with a new password'}
+              {activePageDetails.description}
             </p>
           </div>
         </header>

@@ -1,5 +1,5 @@
 import { AuthRoutes } from '@/pages';
-import { AdminRoutes, FAQRoutes, StaticPagesRoutes, UserRoutes } from '@/pages';
+import { AdminRoutes, FAQRoutes, StaticPagesRoutes, UserRoutes, CourseRoutes, BookingRoutes, AddOnsRoutes, SchedulesRoutes } from '@/pages';
 
 export const PUBLIC_ROUTES = [
   ...AuthRoutes,
@@ -10,4 +10,8 @@ export const PRIVATE_ROUTES = [
   ...FAQRoutes,
   ...StaticPagesRoutes,
   ...UserRoutes,
+  ...CourseRoutes,
+  ...BookingRoutes,
+  ...AddOnsRoutes,
+  ...SchedulesRoutes,
 ];

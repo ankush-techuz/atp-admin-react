@@ -14,4 +14,11 @@ export const ROUTES = {
 
     // Static Pages
     staticPages: '/static-pages',
+
+    courses: '/courses',
+    addOns: '/courses/add-ons',
+    schedules: '/courses/schedules/:course_type_id',
+
+    // Bookings
+    bookings: '/bookings'
 }

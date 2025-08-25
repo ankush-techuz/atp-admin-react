@@ -1,23 +1,28 @@
 
 import { useNavigate } from 'react-router-dom';
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { ROUTES } from '@/shared/utils/routes';
 import { loginURL } from '@/shared/services/reqUrl.service';
 import { httpServices } from '@/shared/services/http.service';
 
 interface User {
     id: string;
-    name: string;
+    full_name: string;
     email: string;
     phone?: string;
     avatar?: string;
     role?: string;
 }
 
+interface LoginResponse {
+    token: string;
+    user: User;
+}
+
 interface AuthContextType {
     user: User | null;
     isAuthenticated: boolean;
-    login: (email: string, password: string) => Promise<any>;
+    login: (email: string, password: string) => Promise<LoginResponse | false>;
     logout: () => void;
     updateProfile: (userData: Partial<User>) => void;
 }
@@ -36,31 +41,36 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const navigate = useNavigate();
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<User | null>(() => {
+        const storedUser = localStorage.getItem('user');
+        return storedUser ? JSON.parse(storedUser) : null;
+    });
 
-    const login = async (email: string, password: string): Promise<any> => {
-        /* await httpServices.postData(loginURL, { email, password }).then(({ status, data }) => {
-            if (status === 200) return data;
-        });
-        return false; */
-
-        if (email === 'admin@example.com' && password === 'password') {
-            const loginDetails = { 
-                id: '1', 
-                name: 'Admin User', 
-                email: 'admin@example.com',
-                role: 'Administrator'
-            }
-            setUser(loginDetails);
-            return { token: 'abcd', loginDetails }
+    useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            setUser(JSON.parse(storedUser));
         }
-        return false;
+    }, []);
+
+    const login = async (email: string, password: string): Promise<LoginResponse | false> => {
+        try {
+            const response: LoginResponse = await httpServices.postData<LoginResponse>(loginURL, { email, password });
+            const data: LoginResponse = response;
+            setUser(data.user);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('token', data.token); // Store token as well
+            return data;
+        } catch (error) {
+            console.error("Login failed:", error);
+            return false;
+        }
     };
 
     const logout = () => {
         setUser(null);
-        navigate(ROUTES.login);
         localStorage.clear();
+        navigate(ROUTES.login);
     };
 
     const updateProfile = (userData: Partial<User>) => {

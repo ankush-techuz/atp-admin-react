@@ -1,2 +1,28 @@
 // Auth
-export const loginURL = 'admin/auth/social-signin';
+export const loginURL = 'user/auth/login';
+
+// User
+export const USER_LIST_URL = 'admin/user';
+export const USER_CREATE_URL = 'admin/user/create';
+export const USER_UPDATE_URL = 'admin/user/update';
+export const USER_DELETE_URL = 'admin/user/delete';
+
+// Course
+export const COURSE_TYPE_URL = 'course/type';
+export const COURSE_CATEGORY_URL = 'course/category';
+export const COURSE_CREATE_URL = 'course/create';
+export const COURSE_GET_BY_ID_URL = 'course';
+export const COURSE_UPDATE_URL = 'course/update';
+
+// Course Add-Ons
+export const COURSE_ADDON_LIST_URL = 'course/add-on';
+export const COURSE_ADDON_CREATE_URL = 'course/add-on';
+
+// Course Schedules
+export const COURSE_SCHEDULE_LIST_URL = 'course/course-schedule-list';
+export const COURSE_SCHEDULE_CREATE_URL = 'course/schedule';
+export const COURSE_SCHEDULE_DELETE_URL = 'course/schedule'; // Assuming the delete endpoint is also 'course/schedule' but with a DELETE method
+export const COURSE_LOCATION_URL = 'course/location';
+
+// Booking
+export const BOOKING_LIST_URL = 'admin/booking';

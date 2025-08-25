@@ -37,14 +37,16 @@ const Login = () => {
 
     try {
       const data = await login(values.email, values.password);
+      console.info(data);
       if (data) {
         toast({ title: "Welcome back!", description: "You have successfully logged in." });
         setData(CONSTANT.ACCESS_TOKEN, data?.token);
-        setData(CONSTANT.USER_DETAILS, data?.loginDetails);
+        setData(CONSTANT.USER_DETAILS, JSON.stringify(data?.user));
         navigate(ROUTES.userList);
       }
-    } catch (error) {
-      toast({ variant: "destructive", title: "Login failed", description: "An error occurred during login." });
+    } catch (error: { message?: string }) {
+      console.error("Login failed:", error);
+      toast({ variant: "destructive", title: "Login failed", description: error?.message || "An unexpected error occurred." });
     } finally {
       setIsLoading(false);
     }

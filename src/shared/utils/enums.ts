@@ -1,0 +1,15 @@
+export enum APP_ROUTES {
+  LOGIN = '/login',
+  FORGOT_PASSWORD = '/forgot-password',
+  RESET_PASSWORD = '/reset-password',
+  DASHBOARD = '/',
+  ADMIN = '/admin',
+  FAQ = '/faq',
+  STATIC_PAGES = '/static-pages',
+  USERS = '/users',
+  COURSE = '/course',
+  ADD_COURSE = '/add-course',
+  BOOKING = '/booking',
+  ADD_ONS = '/courses/add-ons',
+  SCHEDULES = '/courses/schedules/:course_type_id',
+}

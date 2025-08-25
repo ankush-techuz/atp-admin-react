@@ -13,36 +13,43 @@ interface FilterOption {
 }
 
 interface FilterDropdownProps {
-  statusValue: string;
-  onStatusChange: (value: string) => void;
-  statusOptions: FilterOption[];
-  roleValue: string;
-  onRoleChange: (value: string) => void;
-  roleOptions: FilterOption[];
+  roleValue?: string;
+  onRoleChange?: (value: string) => void;
+  roleOptions?: FilterOption[];
+  categoryValue?: string;
+  onCategoryChange?: (value: string) => void;
+  categoryOptions?: FilterOption[];
+  courseTypeValue?: string;
+  onCourseTypeChange?: (value: string) => void;
+  courseTypeOptions?: FilterOption[];
   activeFiltersCount: number;
   className?: string;
 }
 
 export const FilterDropdown: React.FC<FilterDropdownProps> = ({
-  statusValue,
-  onStatusChange,
-  statusOptions,
   roleValue,
   onRoleChange,
   roleOptions,
+  categoryValue,
+  onCategoryChange,
+  categoryOptions,
+  courseTypeValue,
+  onCourseTypeChange,
+  courseTypeOptions,
   activeFiltersCount,
   className = "w-full sm:w-auto"
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const clearAllFilters = () => {
-    onStatusChange('all');
-    if (roleOptions.length > 0) {
-      onRoleChange('all');
-    }
+    if (onRoleChange) onRoleChange('all');
+    if (onCategoryChange) onCategoryChange('all');
+    if (onCourseTypeChange) onCourseTypeChange('all');
   };
 
-  const showRoleFilter = roleOptions.length > 0;
+  const showRoleFilter = roleOptions && roleOptions.length > 0 && roleValue !== undefined && onRoleChange;
+  const showCategoryFilter = categoryOptions && categoryOptions.length > 0 && categoryValue !== undefined && onCategoryChange;
+  const showCourseTypeFilter = courseTypeOptions && courseTypeOptions.length > 0 && courseTypeValue !== undefined && onCourseTypeChange;
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -83,22 +90,6 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
           </div>
           
           <div className="space-y-3">
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-900">Status</Label>
-              <Select value={statusValue} onValueChange={onStatusChange}>
-                <SelectTrigger className="border-gray-300 focus:border-blue-500 focus:ring-blue-500/20">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-white border-gray-200">
-                  {statusOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             {showRoleFilter && (
               <div className="space-y-2">
                 <Label className="text-sm font-medium text-gray-900">Role</Label>
@@ -108,6 +99,42 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                   </SelectTrigger>
                   <SelectContent className="bg-white border-gray-200">
                     {roleOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {showCategoryFilter && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-900">Category</Label>
+                <Select value={categoryValue} onValueChange={onCategoryChange}>
+                  <SelectTrigger className="border-gray-300 focus:border-blue-500 focus:ring-blue-500/20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-gray-200">
+                    {categoryOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {showCourseTypeFilter && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-900">Course Type</Label>
+                <Select value={courseTypeValue} onValueChange={onCourseTypeChange}>
+                  <SelectTrigger className="border-gray-300 focus:border-blue-500 focus:ring-blue-500/20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-gray-200">
+                    {courseTypeOptions.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
                       </SelectItem>

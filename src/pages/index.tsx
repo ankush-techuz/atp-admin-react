@@ -4,6 +4,8 @@ import { AdminRoutes } from './Admin';
 import { FAQRoutes } from './FAQ';
 import { StaticPagesRoutes } from './StaticPages';
 import { UserRoutes } from './User';
+import { AddOnsRoutes } from './Course/AddOns';
+import { SchedulesRoutes } from './Course/Schedules';
 
 export {
   AuthRoutes,
@@ -12,4 +14,19 @@ export {
   FAQRoutes,
   StaticPagesRoutes,
   UserRoutes,
+  AddOnsRoutes,
+  SchedulesRoutes,
 }
+
+import { CourseManagement, AddCourse } from './Course';
+import Booking from './Booking';
+
+export const CourseRoutes = [
+  { path: '/courses', element: <CourseManagement /> },
+  { path: '/courses/add', element: <AddCourse /> },
+  { path: '/courses/add/:id', element: <AddCourse /> },
+];
+
+export const BookingRoutes = [
+  { path: '/bookings', element: <Booking /> },
+];
