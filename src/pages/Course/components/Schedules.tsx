@@ -1,15 +1,10 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { PlusCircledIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
+"use client"
+
+import { useEffect, useState, useCallback } from "react"
+import { Link, useParams, useNavigate } from "react-router-dom"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Button } from "@/components/ui/button"
+import { PlusCircledIcon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons"
 import {
   Dialog,
   DialogContent,
@@ -17,319 +12,352 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useToast } from '@/components/ui/use-toast';
-import { httpServices } from '@/shared/services/http.service';
-import { COURSE_SCHEDULE_LIST_URL, COURSE_SCHEDULE_CREATE_URL, COURSE_SCHEDULE_DELETE_URL, COURSE_LOCATION_URL, COURSE_TYPE_URL, COURSE_GET_BY_ID_URL } from '@/shared/services/reqUrl.service';
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { format } from 'date-fns';
-import { CalendarIcon, ChevronLeft } from 'lucide-react';
-import { cn } from '@/shared/utils/tailwind';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { APP_ROUTES } from '@/shared/utils/enums';
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { useToast } from "@/components/ui/use-toast"
+import { httpServices } from "@/shared/services/http.service"
+import {
+  COURSE_SCHEDULE_LIST_URL,
+  COURSE_SCHEDULE_CREATE_URL,
+  COURSE_SCHEDULE_DELETE_URL,
+  COURSE_LOCATION_URL,
+  COURSE_GET_BY_ID_URL,
+} from "@/shared/services/reqUrl.service"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { format, startOfToday, startOfDay, isBefore, isAfter } from "date-fns"
+import { CalendarIcon, ChevronLeft } from "lucide-react"
+import { cn } from "@/shared/utils/tailwind"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import * as z from "zod"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 
 interface PaginationDetails {
-  page: number;
-  perPage: number;
-  total: number;
-  prev: number | null;
-  next: number | null;
+  page: number
+  perPage: number
+  total: number
+  prev: number | null
+  next: number | null
 }
 
 interface ApiResponse<T> {
-    result: T;
-    pagination: PaginationDetails;
+  result: T
+  pagination: PaginationDetails
 }
 
 interface Schedule {
-  id?: number;
-  course_id: number;
-  location_id: number;
-  available_slots: number;
-  filled_slot?: number;
-  start_date: string;
-  end_date: string;
-  booking_end_date: string;
-  location: { // Changed to required as per API response
-    id: number;
-    name: string;
-  };
-  course: { // Changed to required as per API response
-    id: number;
-    title: string;
-    cover_image: string;
-    content: string;
-    duration: string;
-    total_amount: number;
-    deposit_amount: number;
+  id?: number
+  course_id: number
+  location_id: number
+  available_slots: number
+  filled_slot?: number
+  start_date: string
+  end_date: string
+  booking_end_date: string
+  location: {
+    // Changed to required as per API response
+    id: number
+    name: string
+  }
+  course: {
+    // Changed to required as per API response
+    id: number
+    title: string
+    cover_image: string
+    content: string
+    duration: string
+    total_amount: number
+    deposit_amount: number
     type: {
-      name: string;
-    };
+      name: string
+    }
     category: {
-      name: string;
-    };
-  };
-  status: string; // Added status field
+      name: string
+    }
+  }
+  status: string // Added status field
 }
 
 interface Location {
-  id: number;
-  name: string;
+  id: number
+  name: string
 }
 
-interface CourseType { // Assuming this is the structure for fetching course details
-  id: number;
-  name: string;
+interface CourseType {
+  // Assuming this is the structure for fetching course details
+  id: number
+  name: string
 }
 interface CourseData {
-  id: number;
-  title: string;
-  course_type: number;
-  cover_image: string;
-  category_id: number;
-  content: string | null; // Changed to allow null
-  about_course: string | null; // New field
-  course_features: string | null; // New field
-  duration: string;
-  total_amount: number;
-  deposit_amount: number;
+  id: number
+  title: string
+  course_type: number
+  cover_image: string
+  category_id: number
+  content: string | null // Changed to allow null
+  about_course: string | null // New field
+  course_features: string | null // New field
+  duration: string
+  total_amount: number
+  deposit_amount: number
 }
 
-const Schedules = () => {
-  const { toast } = useToast();
-  const { course_id } = useParams<{ course_id: string }>();
-  const navigate = useNavigate();
-  const [schedules, setSchedules] = useState<Schedule[]>([]);
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [courseName, setCourseName] = useState<string>(''); // New state for course name
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [currentSchedule, setCurrentSchedule] = useState<Schedule | null>(null);
-  const [form, setForm] = useState<Schedule>({
-    course_id: Number(course_id),
-    location_id: 0,
-    available_slots: 0,
-    start_date: '',
-    end_date: '',
-    booking_end_date: '',
-    location: { id: 0, name: '' }, // Initialize location
-    course: { // Initialize course
-      id: Number(course_id),
-      title: '', // Will be updated by fetchCourseName
-      cover_image: '',
-      content: '',
-      duration: '',
-      total_amount: 0,
-      deposit_amount: 0,
-      type: { name: '' },
-      category: { name: '' },
-    },
-    status: 'open', // Initialize status
-  });
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalSchedulesCount, setTotalSchedulesCount] = useState(0); // New state for total count
-  const itemsPerPage = 10;
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [scheduleToDelete, setScheduleToDelete] = useState<number | null>(null);
+const scheduleFormSchema = z
+  .object({
+    location_id: z.string().min(1, "Location is required"),
+    available_slots: z.preprocess((val) => Number(val), z.number().min(1, "Available Slots must be at least 1")),
+    start_date: z.string().min(1, "Start Date is required"),
+    end_date: z.string().min(1, "End Date is required"),
+    booking_end_date: z.string().min(1, "Booking End Date is required"),
+  })
+  .refine(
+    (data) => {
+      const startDate = new Date(data.start_date)
+      const endDate = new Date(data.end_date)
 
-  const fetchSchedules = useCallback(async (page: number) => {
-    try {
-      const response = await httpServices.getData<ApiResponse<Schedule[]>>(`${COURSE_SCHEDULE_LIST_URL}?type=${course_id}&page=${page}&perPage=${itemsPerPage}`);
-      setSchedules(response.result || []);
-      setTotalPages(Math.ceil(response.pagination.total / itemsPerPage));
-      setTotalSchedulesCount(response.pagination.total);
-      console.info(response, schedules);
-    } catch (error) {
-      console.error('Error fetching schedules:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to fetch schedules.',
-        variant: 'destructive',
-      });
-    }
-  }, [course_id, itemsPerPage, toast]);
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        return true // Let min(1) handle empty string errors, or other date parsing errors
+      }
+      // End Date must be strictly after Start Date
+      return endDate.getTime() > startDate.getTime()
+    },
+    {
+      message: "End Date must be after Start Date",
+      path: ["end_date"],
+    },
+  )
+  .refine(
+    (data) => {
+      const startDate = new Date(data.start_date)
+      const bookingEndDate = new Date(data.booking_end_date)
+
+      if (isNaN(startDate.getTime()) || isNaN(bookingEndDate.getTime())) {
+        return true // Let min(1) handle empty string errors, or other date parsing errors
+      }
+      // Booking End Date must be strictly before Start Date
+      return bookingEndDate.getTime() < startDate.getTime()
+    },
+    {
+      message: "Booking End Date must be before Start Date",
+      path: ["booking_end_date"],
+    },
+  )
+
+type ScheduleFormData = z.infer<typeof scheduleFormSchema>
+
+const Schedules = () => {
+  const { toast } = useToast()
+  const { course_id } = useParams<{ course_id: string }>()
+  const navigate = useNavigate()
+  const [schedules, setSchedules] = useState<Schedule[]>([])
+  const [locations, setLocations] = useState<Location[]>([])
+  const [courseName, setCourseName] = useState<string>("") // New state for course name
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [currentSchedule, setCurrentSchedule] = useState<Schedule | null>(null)
+  const [isStartDatePickerOpen, setIsStartDatePickerOpen] = useState(false)
+  const [isEndDatePickerOpen, setIsEndDatePickerOpen] = useState(false)
+  const [isBookingEndDatePickerOpen, setIsBookingEndDatePickerOpen] = useState(false)
+
+  const scheduleForm = useForm<ScheduleFormData>({
+    resolver: zodResolver(scheduleFormSchema),
+    defaultValues: {
+      location_id: "",
+      available_slots: 0,
+      start_date: "",
+      end_date: "",
+      booking_end_date: "",
+    },
+  })
+
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalSchedulesCount, setTotalSchedulesCount] = useState(0) // New state for total count
+  const itemsPerPage = 10
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [scheduleToDelete, setScheduleToDelete] = useState<number | null>(null)
+
+  const fetchSchedules = useCallback(
+    async (page: number) => {
+      try {
+        const response = await httpServices.getData<ApiResponse<Schedule[]>>(
+          `${COURSE_SCHEDULE_LIST_URL}?type=${course_id}&page=${page}&perPage=${itemsPerPage}`,
+        )
+        setSchedules(response.result || [])
+        setTotalPages(Math.ceil(response.pagination.total / itemsPerPage))
+        setTotalSchedulesCount(response.pagination.total)
+        console.info(response, schedules)
+      } catch (error) {
+        console.error("Error fetching schedules:", error)
+        toast({
+          title: "Error",
+          description: "Failed to fetch schedules.",
+          variant: "destructive",
+        })
+      }
+    },
+    [course_id, itemsPerPage, toast],
+  )
 
   const fetchLocations = useCallback(async () => {
     try {
-      const response = await httpServices.getData<Location[]>(COURSE_LOCATION_URL);
-      setLocations(response);
+      const response = await httpServices.getData<Location[]>(COURSE_LOCATION_URL)
+      setLocations(response)
     } catch (error) {
-      console.error('Error fetching locations:', error);
+      console.error("Error fetching locations:", error)
       toast({
-        title: 'Error',
-        description: 'Failed to fetch locations.',
-        variant: 'destructive',
-      });
+        title: "Error",
+        description: "Failed to fetch locations.",
+        variant: "destructive",
+      })
     }
-  }, [toast]);
+  }, [toast])
 
   const fetchCourseName = useCallback(async () => {
     try {
-      const course: CourseData = await httpServices.getData(`${COURSE_GET_BY_ID_URL}?id=${course_id}`);
+      const course: CourseData = await httpServices.getData(`${COURSE_GET_BY_ID_URL}?id=${course_id}`)
       if (course) {
-        setCourseName(course.title);
+        setCourseName(course.title)
       } else {
-        setCourseName('Unknown Course');
+        setCourseName("Unknown Course")
       }
     } catch (error) {
-      console.error('Error fetching course name:', error);
-      setCourseName('Error fetching course name');
+      console.error("Error fetching course name:", error)
+      setCourseName("Error fetching course name")
     }
-  }, [course_id]);
+  }, [course_id])
 
   useEffect(() => {
     if (course_id) {
-      fetchSchedules(currentPage);
-      fetchLocations();
-      fetchCourseName(); // Fetch course name when component mounts or course_id changes
+      fetchSchedules(currentPage)
+      fetchLocations()
+      fetchCourseName() // Fetch course name when component mounts or course_id changes
     }
-  }, [currentPage, course_id, fetchSchedules, fetchLocations, fetchCourseName]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { id, value } = e.target;
-    setForm((prevForm) => ({
-      ...prevForm,
-      [id]: id === 'available_slots' ? parseInt(value) : value,
-    }));
-  };
-
-  const handleSelectChange = (value: string) => {
-    setForm((prevForm) => ({
-      ...prevForm,
-      location_id: parseInt(value),
-    }));
-  };
-
-  const handleDateChange = (date: Date | undefined, field: 'start_date' | 'end_date' | 'booking_end_date') => {
-    setForm((prevForm) => ({
-      ...prevForm,
-      [field]: date ? format(date, 'yyyy-MM-dd') : '',
-    }));
-  };
+  }, [currentPage, course_id, fetchSchedules, fetchLocations, fetchCourseName])
 
   const handleAddSchedule = () => {
-    setCurrentSchedule(null);
-    setForm({
-      course_id: Number(course_id),
-      location_id: 0,
+    setCurrentSchedule(null)
+    scheduleForm.reset({
+      location_id: "",
       available_slots: 0,
-      start_date: '',
-      end_date: '',
-      booking_end_date: '',
-      location: { id: 0, name: '' }, // Dummy location
-      course: { // Dummy course
-        id: Number(course_id),
-        title: courseName,
-        cover_image: '',
-        content: '',
-        duration: '',
-        total_amount: 0,
-        deposit_amount: 0,
-        type: { name: '' },
-        category: { name: '' },
-      },
-      status: 'open', // Default status
-    });
-    setIsDialogOpen(true);
-  };
+      start_date: "",
+      end_date: "",
+      booking_end_date: "",
+    })
+    setIsDialogOpen(true)
+  }
 
   const handleEditSchedule = (schedule: Schedule) => {
-    setCurrentSchedule(schedule);
-    setForm({
-      course_id: schedule.course_id,
-      location_id: schedule.location_id,
+    setCurrentSchedule(schedule)
+    scheduleForm.reset({
+      location_id: schedule.location_id.toString(),
       available_slots: schedule.available_slots,
       start_date: schedule.start_date,
       end_date: schedule.end_date,
       booking_end_date: schedule.booking_end_date,
-      location: schedule.location,
-      course: schedule.course,
-      status: schedule.status,
-      id: schedule.id,
-    });
-    setIsDialogOpen(true);
-  };
+    })
+    setIsDialogOpen(true)
+  }
 
   const handleDeleteSchedule = (id: number) => {
-    setScheduleToDelete(id);
-    setIsDeleteDialogOpen(true);
-  };
+    setScheduleToDelete(id)
+    setIsDeleteDialogOpen(true)
+  }
 
   const confirmDeleteSchedule = async () => {
-    if (scheduleToDelete === null) return;
+    if (scheduleToDelete === null) return
     try {
-      await httpServices.deleteData(`${COURSE_SCHEDULE_DELETE_URL}/${scheduleToDelete}`);
+      await httpServices.deleteData(`${COURSE_SCHEDULE_DELETE_URL}/${scheduleToDelete}`)
       toast({
-        title: 'Success',
-        description: 'Schedule deleted successfully.',
-      });
-      fetchSchedules(currentPage);
+        title: "Success",
+        description: "Schedule deleted successfully.",
+      })
+      fetchSchedules(currentPage)
     } catch (error) {
-      console.error('Error deleting schedule:', error);
+      console.error("Error deleting schedule:", error)
       toast({
-        title: 'Error',
-        description: 'Failed to delete schedule.',
-        variant: 'destructive',
-      });
+        title: "Error",
+        description: "Failed to delete schedule.",
+        variant: "destructive",
+      })
     } finally {
-      setIsDeleteDialogOpen(false);
-      setScheduleToDelete(null);
+      setIsDeleteDialogOpen(false)
+      setScheduleToDelete(null)
     }
-  };
+  }
 
-  const handleSubmit = async () => {
+  const onSubmit = async (values: ScheduleFormData) => {
     try {
       const updateFormData = {
-        available_slots: form.available_slots,
-        booking_end_date: format(new Date(form.booking_end_date), 'yyyy-MM-dd HH:mm:ss'),
-        end_date: format(new Date(form.end_date), 'yyyy-MM-dd HH:mm:ss'),
-        start_date: format(new Date(form.start_date), 'yyyy-MM-dd HH:mm:ss'),
-        location_id: form.location_id,
-        course_id: form.course.id,
-      };
+        available_slots: values.available_slots,
+        booking_end_date: format(new Date(values.booking_end_date), "yyyy-MM-dd HH:mm:ss"),
+        end_date: format(new Date(values.end_date), "yyyy-MM-dd HH:mm:ss"),
+        start_date: format(new Date(values.start_date), "yyyy-MM-dd HH:mm:ss"),
+        location_id: Number.parseInt(values.location_id),
+        course_id: Number(course_id),
+      }
       if (currentSchedule) {
         const formData = {
           ...updateFormData,
-          id: currentSchedule.id
-        };
-        await httpServices.postData(`${COURSE_SCHEDULE_CREATE_URL}`, formData);
+          id: currentSchedule.id,
+        }
+        await httpServices.postData(`${COURSE_SCHEDULE_CREATE_URL}`, formData)
         toast({
-          title: 'Success',
-          description: 'Schedule updated successfully.',
-        });
+          title: "Success",
+          description: "Schedule updated successfully.",
+        })
       } else {
-        await httpServices.postData(COURSE_SCHEDULE_CREATE_URL, updateFormData);
+        await httpServices.postData(COURSE_SCHEDULE_CREATE_URL, updateFormData)
         toast({
-          title: 'Success',
-          description: 'Schedule created successfully.',
-        });
+          title: "Success",
+          description: "Schedule created successfully.",
+        })
       }
-      setIsDialogOpen(false);
-      fetchSchedules(currentPage);
+      setIsDialogOpen(false)
+      fetchSchedules(currentPage)
     } catch (error) {
-      console.error('Error saving schedule:', error);
+      console.error("Error saving schedule:", error)
       toast({
-        title: 'Error',
-        description: 'Failed to save schedule.',
-        variant: 'destructive',
-      });
+        title: "Error",
+        description: "Failed to save schedule.",
+        variant: "destructive",
+      })
     }
-  };
+  }
 
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
+    setCurrentPage(page)
+  }
+
+  const today = startOfToday()
+  const startDateStr = scheduleForm.watch("start_date")
+  const endDateStr = scheduleForm.watch("end_date")
+  const bookingEndDateStr = scheduleForm.watch("booking_end_date")
 
   return (
     <div className="container mx-auto py-10">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center">
-        <Link to="/courses">
+          <Link to="/courses">
             <Button variant="ghost" size="icon" className="text-gray-700 hover:bg-gray-100">
               <ChevronLeft className="w-6 h-6" />
             </Button>
@@ -361,9 +389,13 @@ const Schedules = () => {
                   <TableCell>{schedule.location.name}</TableCell>
                   <TableCell>{schedule.available_slots}</TableCell>
                   <TableCell>{schedule.filled_slot}</TableCell>
-                  <TableCell>{schedule.start_date ? format(new Date(schedule.start_date), 'MM/dd/yyyy') : ''}</TableCell>
-                  <TableCell>{schedule.end_date ? format(new Date(schedule.end_date), 'MM/dd/yyyy') : ''}</TableCell>
-                  <TableCell>{schedule.booking_end_date ? format(new Date(schedule.booking_end_date), 'MM/dd/yyyy') : ''}</TableCell>
+                  <TableCell>
+                    {schedule.start_date ? format(new Date(schedule.start_date), "MM/dd/yyyy") : ""}
+                  </TableCell>
+                  <TableCell>{schedule.end_date ? format(new Date(schedule.end_date), "MM/dd/yyyy") : ""}</TableCell>
+                  <TableCell>
+                    {schedule.booking_end_date ? format(new Date(schedule.booking_end_date), "MM/dd/yyyy") : ""}
+                  </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleEditSchedule(schedule)}>
                       <Pencil1Icon className="h-4 w-4" />
@@ -389,25 +421,48 @@ const Schedules = () => {
         <div className="border-t border-gray-100 px-6 py-4 bg-gray-50/30">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-600 font-light">
-              Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, totalSchedulesCount)} of {totalSchedulesCount} schedules
+              Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalSchedulesCount)} of {totalSchedulesCount} schedules
             </p>
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious onClick={() => handlePageChange(currentPage - 1)} className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'hover:bg-gray-100 text-gray-700 cursor-pointer'} />
+                  <PaginationPrevious
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    className={
+                      currentPage === 1
+                        ? "pointer-events-none opacity-50"
+                        : "hover:bg-gray-100 text-gray-700 cursor-pointer"
+                    }
+                  />
                 </PaginationItem>
                 {Array.from({ length: totalPages }, (_, i) => {
-                  const pageNumber = i + 1;
+                  const pageNumber = i + 1
                   return (
                     <PaginationItem key={pageNumber}>
-                      <PaginationLink onClick={() => handlePageChange(pageNumber)} isActive={currentPage === pageNumber} className={currentPage === pageNumber ? 'bg-blue-600 text-white hover:bg-blue-700' : 'hover:bg-gray-100 text-gray-700 cursor-pointer'}>
+                      <PaginationLink
+                        onClick={() => handlePageChange(pageNumber)}
+                        isActive={currentPage === pageNumber}
+                        className={
+                          currentPage === pageNumber
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "hover:bg-gray-100 text-gray-700 cursor-pointer"
+                        }
+                      >
                         {pageNumber}
                       </PaginationLink>
                     </PaginationItem>
-                  );
+                  )
                 })}
                 <PaginationItem>
-                  <PaginationNext onClick={() => handlePageChange(currentPage + 1)} className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'hover:bg-gray-100 text-gray-700 cursor-pointer'} />
+                  <PaginationNext
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    className={
+                      currentPage === totalPages
+                        ? "pointer-events-none opacity-50"
+                        : "hover:bg-gray-100 text-gray-700 cursor-pointer"
+                    }
+                  />
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
@@ -418,129 +473,243 @@ const Schedules = () => {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{currentSchedule ? 'Edit Schedule' : 'Add New Schedule'}</DialogTitle>
+            <DialogTitle>{currentSchedule ? "Edit Schedule" : "Add New Schedule"}</DialogTitle>
             <DialogDescription>
-              {currentSchedule ? 'Edit the details of the schedule.' : 'Fill in the details for the new schedule.'}
+              {currentSchedule ? "Edit the details of the schedule." : "Fill in the details for the new schedule."}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="location_id" className="text-right">
-                Location
-              </Label>
-              <Select onValueChange={handleSelectChange} value={form.location_id.toString()}>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a location" />
-                </SelectTrigger>
-                <SelectContent>
-                  {locations.map((location) => (
-                    <SelectItem key={location.id} value={location.id.toString()}>
-                      {location.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="available_slots" className="text-right">
-                Available Slots
-              </Label>
-              <Input
-                id="available_slots"
-                type="number"
-                value={form.available_slots}
-                onChange={handleInputChange}
-                className="col-span-3"
-                required
+          <Form {...scheduleForm}>
+            <form onSubmit={scheduleForm.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+              <FormField
+                control={scheduleForm.control}
+                name="location_id"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="location_id" className="text-right text-gray-900">
+                      Location
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a location" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {locations.map((location) => (
+                            <SelectItem key={location.id} value={location.id.toString()}>
+                              {location.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="start_date" className="text-right">
-                Start Date
-              </Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={'outline'}
-                    className={cn(
-                      'col-span-3 justify-start text-left font-normal',
-                      !form.start_date && 'text-muted-foreground'
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.start_date ? format(new Date(form.start_date), 'PPP') : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={form.start_date ? new Date(form.start_date) : undefined}
-                    onSelect={(date) => handleDateChange(date, 'start_date')}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="end_date" className="text-right">
-                End Date
-              </Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={'outline'}
-                    className={cn(
-                      'col-span-3 justify-start text-left font-normal',
-                      !form.end_date && 'text-muted-foreground'
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.end_date ? format(new Date(form.end_date), 'PPP') : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={form.end_date ? new Date(form.end_date) : undefined}
-                    onSelect={(date) => handleDateChange(date, 'end_date')}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="booking_end_date" className="text-right">
-                Booking End Date
-              </Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={'outline'}
-                    className={cn(
-                      'col-span-3 justify-start text-left font-normal',
-                      !form.booking_end_date && 'text-muted-foreground'
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.booking_end_date ? format(new Date(form.booking_end_date), 'PPP') : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={form.booking_end_date ? new Date(form.booking_end_date) : undefined}
-                    onSelect={(date) => handleDateChange(date, 'booking_end_date')}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="submit" onClick={handleSubmit}>
-              Save changes
-            </Button>
-          </DialogFooter>
+              <FormField
+                control={scheduleForm.control}
+                name="available_slots"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="available_slots" className="text-right text-gray-900">
+                      Available Slots
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <FormControl>
+                        <Input
+                          id="available_slots"
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={scheduleForm.control}
+                name="start_date"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="start_date" className="text-right text-gray-900">
+                      Start Date
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <Popover open={isStartDatePickerOpen} onOpenChange={setIsStartDatePickerOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                const d = startOfDay(date)
+                                // Clear End Date if it is not strictly after new Start Date
+                                if (endDateStr) {
+                                  const e = startOfDay(new Date(endDateStr))
+                                  if (!isAfter(e, d)) {
+                                    scheduleForm.setValue("end_date", "")
+                                  }
+                                }
+                                // Clear Booking End if it is not strictly before new Start Date
+                                if (bookingEndDateStr) {
+                                  const b = startOfDay(new Date(bookingEndDateStr))
+                                  if (!isBefore(b, d)) {
+                                    scheduleForm.setValue("booking_end_date", "")
+                                  }
+                                }
+                                field.onChange(format(d, "yyyy-MM-dd"))
+                              } else {
+                                field.onChange("")
+                              }
+                              setIsStartDatePickerOpen(false)
+                            }}
+                            disabled={(date) => {
+                              const d = startOfDay(date)
+                              // 1) Disallow past dates in Start calendar
+                              if (isBefore(d, today)) return true
+                              // 2) If End is selected, Start must be strictly before End
+                              if (endDateStr) {
+                                const e = startOfDay(new Date(endDateStr))
+                                if (!isBefore(d, e)) return true // disable dates >= End
+                              }
+                              return false
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={scheduleForm.control}
+                name="end_date"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="end_date" className="text-right text-gray-900">
+                      End Date
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <Popover open={isEndDatePickerOpen} onOpenChange={setIsEndDatePickerOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onSelect={(date) => {
+                              field.onChange(date ? format(startOfDay(date), "yyyy-MM-dd") : "")
+                              setIsEndDatePickerOpen(false)
+                            }}
+                            disabled={(date) => {
+                              const d = startOfDay(date)
+                              // 1) Disallow past dates
+                              if (isBefore(d, today)) return true
+                              // 2) End must be strictly after Start when Start selected
+                              if (startDateStr) {
+                                const s = startOfDay(new Date(startDateStr))
+                                if (!isAfter(d, s)) return true // disable dates <= Start
+                              }
+                              return false
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={scheduleForm.control}
+                name="booking_end_date"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="booking_end_date" className="text-right text-gray-900">
+                      Booking End Date
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <Popover open={isBookingEndDatePickerOpen} onOpenChange={setIsBookingEndDatePickerOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onSelect={(date) => {
+                              field.onChange(date ? format(startOfDay(date), "yyyy-MM-dd") : "")
+                              setIsBookingEndDatePickerOpen(false)
+                            }}
+                            disabled={(date) => {
+                              const d = startOfDay(date)
+                              // 1) Disallow past dates
+                              if (isBefore(d, today)) return true
+                              // 2) Booking End must be strictly before Start when Start selected
+                              if (startDateStr) {
+                                const s = startOfDay(new Date(startDateStr))
+                                if (!isBefore(d, s)) return true // disable dates >= Start
+                              }
+                              return false
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit">Save changes</Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
@@ -559,7 +728,7 @@ const Schedules = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
-};
+  )
+}
 
-export default Schedules;
+export default Schedules

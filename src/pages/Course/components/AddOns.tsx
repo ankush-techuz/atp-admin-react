@@ -28,6 +28,10 @@ import { COURSE_ADDON_LIST_URL, COURSE_TYPE_URL } from '@/shared/services/reqUrl
 import { APP_ROUTES } from '@/shared/utils/enums';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { ChevronLeft } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 interface AddOn {
   id?: number;
@@ -43,20 +47,43 @@ interface CourseType {
   name: string;
 }
 
+const addOnFormSchema = z.object({
+  hours: z.preprocess(
+    (val) => Number(val),
+    z.number().min(1, 'Hours must be at least 1')
+  ),
+  total_amount: z.preprocess(
+    (val) => Number(val),
+    z.number().min(1, 'Total Amount must be at least 1')
+  ),
+  discount_amount: z.preprocess(
+    (val) => Number(val),
+    z.number().min(0, 'Discount Amount cannot be negative')
+  ),
+  description: z.string().min(1, 'Description is required'),
+  course_type: z.number().optional(), // Optional as per existing logic
+});
+
+type AddOnFormData = z.infer<typeof addOnFormSchema>;
+
 const AddOns = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [addOns, setAddOns] = useState<AddOn[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentAddOn, setCurrentAddOn] = useState<AddOn | null>(null);
-  const [form, setForm] = useState<AddOn>({
-    hours: 0,
-    total_amount: 0,
-    discount_amount: 0,
-    description: '',
-    course_type: undefined,
-    id: undefined
+  
+  const addOnForm = useForm<AddOnFormData>({
+    resolver: zodResolver(addOnFormSchema),
+    defaultValues: {
+      hours: 0,
+      total_amount: 0,
+      discount_amount: 0,
+      description: '',
+      course_type: undefined,
+    },
   });
+
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalAddOnsCount, setTotalAddOnsCount] = useState(0); // New state for total count
@@ -90,24 +117,13 @@ const AddOns = () => {
     fetchInitialData(currentPage);
   }, [currentPage, fetchInitialData]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { id, value } = e.target;
-    setForm((prevForm) => ({
-      ...prevForm,
-      [id]: id === 'hours' || id === 'total_amount' || id === 'discount_amount' ? parseFloat(value) : value,
-    }));
-  };
-
   const handleCourseTypeChange = (checked: boolean, courseTypeId: number) => {
-    setForm((prevForm) => ({
-      ...prevForm,
-      course_type: checked ? courseTypeId : undefined,
-    }));
+    addOnForm.setValue('course_type', checked ? courseTypeId : undefined);
   };
 
   const handleAddAddOn = () => {
     setCurrentAddOn(null);
-    setForm({
+    addOnForm.reset({
       hours: 0,
       total_amount: 0,
       discount_amount: 0,
@@ -119,7 +135,7 @@ const AddOns = () => {
 
   const handleEditAddOn = (addOn: AddOn) => {
     setCurrentAddOn(addOn);
-    setForm({
+    addOnForm.reset({
       hours: addOn.hours,
       total_amount: addOn.total_amount,
       discount_amount: addOn.discount_amount,
@@ -147,20 +163,21 @@ const AddOns = () => {
     }
   };
 
-  const handleSubmit = async () => {
+  const onSubmit = async (values: AddOnFormData) => {
     try {
+      const payload = {
+        ...values,
+        id: currentAddOn?.id, // Include ID if in edit mode
+      };
+
       if (currentAddOn) {
-        setForm({
-          id: currentAddOn.id,
-          ...form
-        });
-        await httpServices.postData(`${COURSE_ADDON_LIST_URL}`, { ...form });
+        await httpServices.postData(`${COURSE_ADDON_LIST_URL}`, payload);
         toast({
           title: 'Success',
           description: 'Add-on updated successfully.',
         });
       } else {
-        await httpServices.postData(COURSE_ADDON_LIST_URL, { ...form });
+        await httpServices.postData(COURSE_ADDON_LIST_URL, payload);
         toast({
           title: 'Success',
           description: 'Add-on created successfully.',
@@ -280,83 +297,127 @@ const AddOns = () => {
               {currentAddOn ? 'Edit the details of the add-on.' : 'Fill in the details for the new add-on.'}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="hours" className="text-right">
-                Hours
-              </Label>
-              <Input
-                id="hours"
-                type="number"
-                value={form.hours}
-                onChange={handleInputChange}
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="total_amount" className="text-right">
-                Total Amount
-              </Label>
-              <Input
-                id="total_amount"
-                type="number"
-                value={form.total_amount}
-                onChange={handleInputChange}
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="discount_amount" className="text-right">
-                Discount Amount
-              </Label>
-              <Input
-                id="discount_amount"
-                type="number"
-                value={form.discount_amount}
-                onChange={handleInputChange}
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="description" className="text-right">
-                Description
-              </Label>
-              <Textarea
-                id="description"
-                value={form.description}
-                onChange={handleInputChange}
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="course_type" className="text-right">
-                Course Type
-              </Label>
-              <div className="col-span-3 flex items-center space-x-2">
-                {courseTypes
-                  .filter(type => type.name.trim().toLowerCase() === 'time building') // Filter to show only 'Time building' (case-insensitive, trim whitespace)
-                  .map((type) => (
-                    <div key={type.id} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`course_type_${type.id}`}
-                        checked={form.course_type === type.id}
-                        onCheckedChange={(checked) => handleCourseTypeChange(checked as boolean, type.id)}
-                      />
-                      <Label htmlFor={`course_type_${type.id}`}>{type.name}</Label>
+          <Form {...addOnForm}>
+            <form onSubmit={addOnForm.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+              <FormField
+                control={addOnForm.control}
+                name="hours"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="hours" className="text-right text-gray-900">
+                      Hours
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <FormControl>
+                        <Input
+                          id="hours"
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
+                      <FormMessage />
                     </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="submit" onClick={handleSubmit}>
-              Save changes
-            </Button>
-          </DialogFooter>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={addOnForm.control}
+                name="total_amount"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="total_amount" className="text-right text-gray-900">
+                      Total Amount
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <FormControl>
+                        <Input
+                          id="total_amount"
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={addOnForm.control}
+                name="discount_amount"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="discount_amount" className="text-right text-gray-900">
+                      Discount Amount
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <FormControl>
+                        <Input
+                          id="discount_amount"
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={addOnForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="description" className="text-right text-gray-900">
+                      Description
+                    </FormLabel>
+                    <div className="col-span-3">
+                      <FormControl>
+                        <Textarea
+                          id="description"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={addOnForm.control}
+                name="course_type"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-4 items-center gap-4">
+                    <FormLabel htmlFor="course_type" className="text-right text-gray-900">
+                      Course Type
+                    </FormLabel>
+                    <div className="col-span-3 flex items-center space-x-2">
+                      {courseTypes
+                        .filter(type => type.name.trim().toLowerCase() === 'time building')
+                        .map((type) => (
+                          <div key={type.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`course_type_${type.id}`}
+                              checked={field.value === type.id}
+                              onCheckedChange={(checked) => handleCourseTypeChange(checked as boolean, type.id)}
+                            />
+                            <Label htmlFor={`course_type_${type.id}`}>{type.name}</Label>
+                          </div>
+                        ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit">
+                  Save changes
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

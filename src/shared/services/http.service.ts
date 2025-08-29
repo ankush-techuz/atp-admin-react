@@ -9,7 +9,6 @@ const defaultHeaders = { 'Content-Type': 'application/json', };
 
 axios.interceptors.request.use(async (config) => {
 	const token = getData(CONSTANT.ACCESS_TOKEN);
-	console.info('token', token);
 	if (token) config.headers.authorization = `Bearer ${token}`;
 	config.baseURL = baseUrl;
 	config.headers['Access-Control-Allow-Origin'] = '*';

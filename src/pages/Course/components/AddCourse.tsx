@@ -19,18 +19,33 @@ import { Textarea } from '@/components/ui/textarea';
 
 const imageUrl = import.meta.env.VITE_MINIO_IMAGE_URL;
 const formSchema = z.object({
-  title: z.string().min(2, 'Title must be at least 2 characters'),
-  course_type: z.string().min(1, 'Course Type is required'),
-  cover_image: z.string().optional(), // Changed to optional string for base64
-  category_id: z.string().min(1, 'Category is required'),
-  content: z.string().optional(), // Changed to optional for ReactQuill
-  about_course: z.string().optional(), // New field
-  course_feature: z.string().optional(), // New field
-  duration: z.string().min(2, 'Duration must be at least 2 characters'),
-  total_amount: z.string().regex(/^\d+(\.\d{1,2})?$/, 'Total Amount must be a valid number'),
-  deposit_amount: z.string().regex(/^\d+(\.\d{1,2})?$/, 'Deposit Amount must be a valid number'),
+  title: z.string().min(8, 'Title must be at least 8 characters'),
+  course_type: z.string().min(1, { message: 'Course Type is required' }),
+  category_id: z.string().min(1, { message: 'Category is required' }),
+  content: z.string().min(1, { message: 'Content is required' }),
+  about_course:  z.string().trim().min(1, { message: "About Course is required" }),
+  course_feature: z.string().min(1, { message: 'Course Features are required' }),
+  duration: z.string().min(2, { message: 'Duration must be at least 2 characters' }),
+  total_amount: z.string()
+    .min(1, { message: 'Total Amount is required' })
+    .regex(/^\d+$/, { message: 'Only numbers are allowed for Total Amount' }),
+  deposit_amount: z.string()
+    .min(1, { message: 'Deposit Amount is required' })
+    .regex(/^\d+$/, { message: 'Only numbers are allowed for Deposit Amount' }),
+  cover_image: z.union([
+    z
+      .instanceof(File, { message: "Cover image is required" })
+      .refine((file) => file.size <= 5 * 1024 * 1024, "File size must be ≤ 5MB")
+      .refine(
+        (file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type),
+        "Only JPG, PNG, or WEBP files are allowed"
+      ),
+    z.string().url(), 
+  ]),
   cover_image_preview: z.string().optional(),
 });
+
+
 
 type FormData = z.infer<typeof formSchema>;
 
@@ -71,18 +86,21 @@ const AddCourse = () => {
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
 
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: '',
       course_type: '',
-      cover_image: '',
+      cover_image: null,
       category_id: '',
       content: '',
       duration: '',
       total_amount: '',
       deposit_amount: '',
-      cover_image_preview: ''
+      cover_image_preview: '',
+      about_course: "",
+      course_feature: "",
     },
   });
 
@@ -130,11 +148,11 @@ const AddCourse = () => {
           form.reset({
             title: response.title,
             course_type: response.course_type.toString(),
-            cover_image: response.cover_image,
+            cover_image: response.cover_image || null,
             category_id: response.category_id.toString(),
-            content: response.content,
-            course_feature: response.course_feature,
-            about_course: response.about_course,
+            content: response.content || "",
+            course_feature: response.course_feature || "",
+            about_course: response.about_course || "",
             duration: response.duration,
             total_amount: response.total_amount.toString(),
             deposit_amount: response.deposit_amount.toString(),
@@ -156,15 +174,17 @@ const AddCourse = () => {
   const handleCoverImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
       const file = event.target.files[0];
+      form.setValue("cover_image", file, { shouldValidate: true });
       setCoverImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
-        // form.setValue('cover_image', reader.result as string);
+        
         form.setValue('cover_image_preview', reader.result as string);
       };
       reader.readAsDataURL(file);
     } else {
       setCoverImageFile(null);
+      form.setValue('cover_image', null, { shouldValidate: true }); // Clear the value if no file is selected
       form.setValue('cover_image_preview', '');
     }
   };
