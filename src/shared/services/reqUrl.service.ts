@@ -15,7 +15,7 @@ export const COURSE_GET_BY_ID_URL = 'course';
 export const COURSE_UPDATE_URL = 'course/update';
 
 // Course Add-Ons
-export const COURSE_ADDON_LIST_URL = 'course/add-on';
+export const COURSE_ADDON_LIST_URL = 'course/add-on-list';
 export const COURSE_ADDON_CREATE_URL = 'course/add-on';
 
 // Course Schedules
