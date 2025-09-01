@@ -2,6 +2,7 @@ import axios from 'axios';
 import { getData } from '@/shared/utils/helper';
 import { CONSTANT } from '@/shared/utils/constant';
 import { ROUTES } from '../utils/routes';
+import { toast } from '@/components/ui/use-toast';
 
 const baseUrl = (import.meta).env.VITE_API_BASE_URL;
 type headerType = { [key: string]: string; };
@@ -28,8 +29,13 @@ axios.interceptors.response.use((response) => {
 },
 	(error) => {
 		if (error.response && error.response.status === 401) {
-			// localStorage.clear();
-			// window.location.replace(ROUTES.login);
+			localStorage.clear();
+			window.location.replace(ROUTES.login);
+			toast({
+				title: "Unauthorized",
+				description: "Your session has expired. Please log in again.",
+				variant: "destructive",
+			});
 		}
 		throw error?.response?.data;
 	}
