@@ -69,7 +69,7 @@ interface Schedule {
   id?: number
   course_id: number
   location_id: number
-  available_slots: number
+  available_slots: string
   filled_slot?: number
   start_date: string
   end_date: string
@@ -125,7 +125,11 @@ interface CourseData {
 const scheduleFormSchema = z
   .object({
     location_id: z.string().min(1, "Location is required"),
-    available_slots: z.preprocess((val) => Number(val), z.number().min(1, "Available Slots must be at least 1")),
+    // available_slots: z.preprocess((val) => Number(val), z.number().min(1, "Available Slots must be at least 1")),
+    available_slots: z
+      .string()
+      .min(1, { message: "Available Slots is required" })
+      .regex(/^\d+$/, { message: "Enter only numbers for Available Slots" }),
     start_date: z.string().min(1, "Start Date is required"),
     end_date: z.string().min(1, "End Date is required"),
     booking_end_date: z.string().min(1, "Booking End Date is required"),
@@ -182,7 +186,7 @@ const Schedules = () => {
     resolver: zodResolver(scheduleFormSchema),
     defaultValues: {
       location_id: "",
-      available_slots: 0,
+      available_slots: '',
       start_date: "",
       end_date: "",
       booking_end_date: "",
@@ -258,7 +262,7 @@ const Schedules = () => {
     setCurrentSchedule(null)
     scheduleForm.reset({
       location_id: "",
-      available_slots: 0,
+      available_slots: '',
       start_date: "",
       end_date: "",
       booking_end_date: "",
@@ -521,8 +525,9 @@ const Schedules = () => {
                         <Input
                           id="available_slots"
                           type="number"
+                          placeholder="Enter available slots"
                           {...field}
-                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                          onChange={(e) => field.onChange(e.target.value)}
                         />
                       </FormControl>
                       <FormMessage />

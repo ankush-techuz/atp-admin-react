@@ -18,36 +18,74 @@ import 'react-quill/dist/quill.snow.css';
 import { Textarea } from '@/components/ui/textarea';
 
 const imageUrl = import.meta.env.VITE_MINIO_IMAGE_URL;
-const formSchema = z.object({
-  title: z.string().min(8, 'Title must be at least 8 characters'),
+const formSchema = {
+  title: z.string().min(1, { message: "Title is required" })
+  .min(8, { message: "Title must be at least 8 characters" }),
   course_type: z.string().min(1, { message: 'Course Type is required' }),
   category_id: z.string().min(1, { message: 'Category is required' }),
   content: z.string().min(1, { message: 'Content is required' }),
   about_course:  z.string().trim().min(1, { message: "About Course is required" }),
   course_feature: z.string().min(1, { message: 'Course Features are required' }),
-  duration: z.string().min(2, { message: 'Duration must be at least 2 characters' }),
+  duration: z.string().min(1, { message: "Duration is required" })
+  .min(2, { message: "Duration must be at least 2 characters" }), 
   total_amount: z.string()
     .min(1, { message: 'Total Amount is required' })
     .regex(/^\d+$/, { message: 'Only numbers are allowed for Total Amount' }),
   deposit_amount: z.string()
     .min(1, { message: 'Deposit Amount is required' })
     .regex(/^\d+$/, { message: 'Only numbers are allowed for Deposit Amount' }),
+  cover_image_preview: z.string().optional(),
+};
+
+const addSchema = z.object({
+  ...formSchema,
+  cover_image: z.instanceof(File, { message: "Cover image is required" })
+    .refine((file) => file.size <= 5 * 1024 * 1024, "File size must be <= 5MB")
+    .refine(
+      (file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type),
+      "Only JPG, PNG, or WEBP files are allowed"
+    ),
+}).refine(
+  (data) => {
+    const total = Number(data.total_amount);
+    const deposit = Number(data.deposit_amount);
+    if (isNaN(total) || isNaN(deposit)) return true; // skip if invalid already handled
+    return deposit < total;
+  },
+  {
+    message: "Deposit amount must be less than Total amount",
+    path: ["deposit_amount"], // 👈 error will appear under deposit_amount field
+  }
+);
+
+// schema for Edit (image optional)
+const editSchema = z.object({
+  ...formSchema,
   cover_image: z.union([
-    z
-      .instanceof(File, { message: "Cover image is required" })
-      .refine((file) => file.size <= 5 * 1024 * 1024, "File size must be ≤ 5MB")
+    z.instanceof(File)
+      .refine((file) => file.size <= 5 * 1024 * 1024, "File size must be <= 5MB")
       .refine(
         (file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type),
         "Only JPG, PNG, or WEBP files are allowed"
       ),
-    z.string().url(), 
+    z.string().optional(), // allow no new image
   ]),
-  cover_image_preview: z.string().optional(),
-});
+}).refine(
+  (data) => {
+    const total = Number(data.total_amount);
+    const deposit = Number(data.deposit_amount);
+    if (isNaN(total) || isNaN(deposit)) return true; // skip if invalid already handled
+    return deposit < total;
+  },
+  {
+    message: "Deposit amount must be less than Total amount",
+    path: ["deposit_amount"], // 👈 error will appear under deposit_amount field
+  }
+);
 
 
 
-type FormData = z.infer<typeof formSchema>;
+type FormData = z.infer<typeof addSchema> | z.infer<typeof editSchema>;
 
 interface CourseType {
   id: number;
@@ -88,7 +126,7 @@ const AddCourse = () => {
 
 
   const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(isEditMode ? editSchema : addSchema),
     defaultValues: {
       title: '',
       course_type: '',
@@ -148,7 +186,7 @@ const AddCourse = () => {
           form.reset({
             title: response.title,
             course_type: response.course_type.toString(),
-            cover_image: response.cover_image || null,
+            cover_image: '',
             category_id: response.category_id.toString(),
             content: response.content || "",
             course_feature: response.course_feature || "",
@@ -156,6 +194,7 @@ const AddCourse = () => {
             duration: response.duration,
             total_amount: response.total_amount.toString(),
             deposit_amount: response.deposit_amount.toString(),
+            cover_image_preview: response.cover_image ? imageUrl + response.cover_image : "",
           });
         } catch (error) {
           console.error('Error fetching course data:', error);
@@ -201,7 +240,7 @@ const AddCourse = () => {
       formData.append('duration', values.duration);
       formData.append('total_amount', String(parseFloat(values.total_amount)));
       formData.append('deposit_amount', String(parseFloat(values.deposit_amount)));
-      console.info('coverImageFile', coverImageFile);
+
       // Append the file if it exists
       if (coverImageFile) {
         formData.append('cover_image', coverImageFile); // name must match backend field name

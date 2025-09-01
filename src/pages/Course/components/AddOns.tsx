@@ -35,9 +35,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 
 interface AddOn {
   id?: number;
-  hours: number;
-  total_amount: number;
-  discount_amount: number;
+  hours: string;
+  total_amount: string;
+  discount_amount: string;
   description: string;
   course_type?: number;
 }
@@ -49,16 +49,16 @@ interface CourseType {
 
 const addOnFormSchema = z.object({
   hours: z.preprocess(
-    (val) => Number(val),
-    z.number().min(1, 'Hours must be at least 1')
+    (val) => String(val),
+    z.string().min(1, 'Hours must be at least 1')
   ),
   total_amount: z.preprocess(
-    (val) => Number(val),
-    z.number().min(1, 'Total Amount must be at least 1')
+    (val) => String(val),
+    z.string().min(1, 'Total Amount must be at least 1')
   ),
   discount_amount: z.preprocess(
-    (val) => Number(val),
-    z.number().min(0, 'Discount Amount cannot be negative')
+    (val) => String(val),
+    z.string().min(0, 'Discount Amount cannot be negative')
   ),
   description: z.string().min(1, 'Description is required'),
   course_type: z.number().optional(), // Optional as per existing logic
@@ -76,9 +76,9 @@ const AddOns = () => {
   const addOnForm = useForm<AddOnFormData>({
     resolver: zodResolver(addOnFormSchema),
     defaultValues: {
-      hours: 0,
-      total_amount: 0,
-      discount_amount: 0,
+      hours: '',
+      total_amount: '',
+      discount_amount: '',
       description: '',
       course_type: undefined,
     },
@@ -124,9 +124,9 @@ const AddOns = () => {
   const handleAddAddOn = () => {
     setCurrentAddOn(null);
     addOnForm.reset({
-      hours: 0,
-      total_amount: 0,
-      discount_amount: 0,
+      hours: '',
+      total_amount: '',
+      discount_amount: '',
       description: '',
       course_type: undefined,
     });
@@ -236,7 +236,7 @@ const AddOns = () => {
                   <TableCell>{addOn.discount_amount}</TableCell>
                   <TableCell>{addOn.description}</TableCell>
                   <TableCell>
-                    {courseTypes.find(type => type.id === addOn.course_type)?.name || 'N/A'}
+                    {courseTypes.find(type => type.id === addOn.course_type)?.name || '-'}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleEditAddOn(addOn)}>
@@ -312,6 +312,7 @@ const AddOns = () => {
                         <Input
                           id="hours"
                           type="number"
+                          placeholder='Add Hours'
                           {...field}
                           onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
@@ -334,6 +335,7 @@ const AddOns = () => {
                         <Input
                           id="total_amount"
                           type="number"
+                          placeholder='Add Total Amount'
                           {...field}
                           onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
@@ -356,6 +358,7 @@ const AddOns = () => {
                         <Input
                           id="discount_amount"
                           type="number"
+                          placeholder='Add Discount Amount'
                           {...field}
                           onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
