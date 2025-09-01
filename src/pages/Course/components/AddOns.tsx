@@ -24,7 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/components/ui/use-toast';
 import { httpServices } from '@/shared/services/http.service';
-import { COURSE_ADDON_LIST_URL, COURSE_TYPE_URL } from '@/shared/services/reqUrl.service';
+import { COURSE_ADDON_CREATE_URL, COURSE_ADDON_LIST_URL, COURSE_TYPE_URL } from '@/shared/services/reqUrl.service';
 import { APP_ROUTES } from '@/shared/utils/enums';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { ChevronLeft } from 'lucide-react';
@@ -171,13 +171,13 @@ const AddOns = () => {
       };
 
       if (currentAddOn) {
-        await httpServices.postData(`${COURSE_ADDON_LIST_URL}`, payload);
+        await httpServices.postData(`${COURSE_ADDON_CREATE_URL}`, payload);
         toast({
           title: 'Success',
           description: 'Add-on updated successfully.',
         });
       } else {
-        await httpServices.postData(COURSE_ADDON_LIST_URL, payload);
+        await httpServices.postData(COURSE_ADDON_CREATE_URL, payload);
         toast({
           title: 'Success',
           description: 'Add-on created successfully.',
