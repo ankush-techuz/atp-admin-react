@@ -28,7 +28,7 @@ axios.interceptors.response.use((response) => {
 	return response?.data;
 },
 	(error) => {
-		if (error.response && error.response.status === 401) {
+		if (error.response && (error.response.status === 401 || error.response.status === 500)) {
 			localStorage.clear();
 			window.location.replace(ROUTES.login);
 			toast({

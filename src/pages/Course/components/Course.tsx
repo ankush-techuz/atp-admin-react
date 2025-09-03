@@ -126,7 +126,7 @@ const CourseManagement = () => {
     fetchInitialLookupData();
   }, [fetchInitialLookupData]);
 
-  const courseTypeFilterOptions = useMemo(() => ([{ value: 'all', label: 'All Types' }, ...courseTypes.map(type => ({ value: type.id.toString(), label: type.name }))]), [courseTypes]);
+  const courseTypeFilterOptions = useMemo(() => ([{ value: 'all', label: 'All Types' }, ...courseTypes.filter(type => type.name !== "Time Building").map(type => ({ value: type.id.toString(), label: type.name }))]), [courseTypes]);
   const categoryFilterOptions = useMemo(() => ([{ value: 'all', label: 'All Categories' }, ...categories.map(cat => ({ value: cat.id.toString(), label: cat.name }))]), [categories]);
 
   const activeFiltersCount = useMemo(() => {

@@ -104,11 +104,7 @@ const UserManagement = () => {
       const response = await httpServices.getData<{ result: UserData[]; pagination: { total: number } }>(USER_LIST_URL, params);
       setUsers(Array.isArray(response.result) ? response.result : []);
       setTotalPages(Math.ceil(response.pagination.total / itemsPerPage));
-      setTotalUsersCount(response.pagination.total); // Set total count from pagination object
-      console.log("Total Users Count:", response.pagination.total);
-      console.log("Total Pages:", Math.ceil(response.pagination.total / itemsPerPage));
-      console.log("Current Page:", currentPage);
-      console.info(response);
+      setTotalUsersCount(response.pagination.total); 
     } catch (error: unknown) {
       const errorMessage = (error as { message?: string })?.message || "Failed to load user data.";
       toast({
@@ -120,6 +116,10 @@ const UserManagement = () => {
       setIsLoading(false);
     }
   }, [currentPage, itemsPerPage, searchTerm, orderBy, orderDir, toast]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   useEffect(() => {
     fetchUsers();

@@ -39,7 +39,7 @@ interface AddOn {
   total_amount: string;
   discount_amount: string;
   description: string;
-  course_type?: number;
+  course_type?: string;
 }
 
 interface CourseType {
@@ -61,7 +61,7 @@ const addOnFormSchema = z.object({
     z.string().min(0, 'Discount Amount cannot be negative')
   ),
   description: z.string().min(1, 'Description is required'),
-  course_type: z.number().optional(), // Optional as per existing logic
+  course_type: z.string().optional(), // Optional as per existing logic
 });
 
 type AddOnFormData = z.infer<typeof addOnFormSchema>;
@@ -80,7 +80,7 @@ const AddOns = () => {
       total_amount: '',
       discount_amount: '',
       description: '',
-      course_type: undefined,
+      course_type: '',
     },
   });
 
@@ -117,8 +117,8 @@ const AddOns = () => {
     fetchInitialData(currentPage);
   }, [currentPage, fetchInitialData]);
 
-  const handleCourseTypeChange = (checked: boolean, courseTypeId: number) => {
-    addOnForm.setValue('course_type', checked ? courseTypeId : undefined);
+  const handleCourseTypeChange = (checked: boolean, courseTypeId: string) => {
+    addOnForm.setValue('course_type', checked ? courseTypeId : '');
   };
 
   const handleAddAddOn = () => {
@@ -195,6 +195,11 @@ const AddOns = () => {
     }
   };
 
+  const truncateText = (text: string, maxLength: number) => {
+    if (!text) return "";
+    return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
+  };
+
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
@@ -234,9 +239,9 @@ const AddOns = () => {
                   <TableCell>{addOn.hours}</TableCell>
                   <TableCell>{addOn.total_amount}</TableCell>
                   <TableCell>{addOn.discount_amount}</TableCell>
-                  <TableCell>{addOn.description}</TableCell>
+                  <TableCell>{truncateText(addOn.description, 50)}</TableCell>
                   <TableCell>
-                    {courseTypes.find(type => type.id === addOn.course_type)?.name || '-'}
+                    {courseTypes.find(type => Number(type.id) === Number(addOn.course_type))?.name || '-'}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleEditAddOn(addOn)}>
@@ -403,8 +408,8 @@ const AddOns = () => {
                           <div key={type.id} className="flex items-center space-x-2">
                             <Checkbox
                               id={`course_type_${type.id}`}
-                              checked={field.value === type.id}
-                              onCheckedChange={(checked) => handleCourseTypeChange(checked as boolean, type.id)}
+                              checked={Number(field.value) === type.id}
+                              onCheckedChange={(checked) => handleCourseTypeChange(checked as boolean, type.id.toString())}
                             />
                             <Label htmlFor={`course_type_${type.id}`}>{type.name}</Label>
                           </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Search, MoreHorizontal, Edit, Trash2, Plus, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, MoreHorizontal, Edit, Trash2, Plus, ChevronUp, ChevronDown, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +11,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { useToast } from '@/hooks/use-toast';
 import { httpServices } from '@/shared/services/http.service';
 import { BOOKING_LIST_URL } from '@/shared/services/reqUrl.service';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 interface BookingData {
   id: number;
@@ -41,6 +41,7 @@ interface BookingData {
     hours: number;
     total_amount: number;
     description: string;
+    course_type: number;
   } | null;
   user: {
     id: number;
@@ -236,9 +237,14 @@ interface FetchBookingsParams {
     <div className="min-h-screen">
       <div className="mx-auto px-4 sm:px-6 max-w-[1400px] lg:px-0 py-2">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <div>
+          <div className='flex items-center'>
+            <Link to="/users">
+                <Button variant="ghost" size="icon" className="text-gray-700 hover:bg-gray-100">
+                  <ChevronLeft className="w-6 h-6" />
+                </Button>
+              </Link>
             <h1 className="text-3xl text-gray-900 font-medium">Bookings</h1>
-            <p className="text-gray-600 mt-1 font-light text-base">Manage all user bookings</p>
+            {/* <p className="text-gray-600 mt-1 font-light text-base">Manage all user bookings</p> */}
           </div>
           {/* Add Booking button if needed */}
           {/* <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 font-normal">
@@ -288,8 +294,8 @@ interface FetchBookingsParams {
                 ) : (
                   paginatedBookings.map((booking) => (
                     <TableRow key={booking.id} className="border-gray-100 hover:bg-gray-50/50 transition-colors">
-                      <TableCell className="py-3 text-sm font-normal text-gray-900">{booking?.course?.title || booking.schedule?.course?.title || 'N/A'}</TableCell>
-                      <TableCell className="py-3 text-sm font-normal text-gray-900">{booking?.payment?.transaction_date && new Date(booking?.payment?.transaction_date).toLocaleDateString() || 'N/A'}</TableCell>
+                      <TableCell className="py-3 text-sm font-normal text-gray-900">{booking?.course?.title || booking.schedule?.course?.title || (booking?.addOn?.course_type == 2 ? 'Time Building' : '-') ||'-'}</TableCell>
+                      <TableCell className="py-3 text-sm font-normal text-gray-900">{booking?.payment?.transaction_date && new Date(booking?.payment?.transaction_date).toLocaleDateString() || '-'}</TableCell>
                       <TableCell className="py-3 text-sm font-normal text-gray-900">${getPaymentAmount(booking)}</TableCell>
                       <TableCell>
                         <Badge variant="secondary" className={getStatusBadgeVariant(booking.status)}>
