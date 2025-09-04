@@ -104,6 +104,10 @@ const CourseManagement = () => {
     fetchCourses();
   }, [fetchCourses, currentPage]); // Add currentPage to dependency array
 
+  useEffect(() => {
+      setCurrentPage(1);
+    }, [searchTerm]);
+
   const fetchInitialLookupData = useCallback(async () => {
     try {
       const [courseTypesResponse, categoriesResponse] = await Promise.all([

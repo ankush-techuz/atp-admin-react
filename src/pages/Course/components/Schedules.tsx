@@ -461,6 +461,7 @@ const Schedules = () => {
                       : ""}
                   </TableCell>
                   <TableCell className="text-right">
+                  {schedule.filled_slot === 0 && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -468,6 +469,7 @@ const Schedules = () => {
                     >
                       <Pencil1Icon className="h-4 w-4" />
                     </Button>
+                  )}
                     <Button
                       variant="ghost"
                       size="icon"

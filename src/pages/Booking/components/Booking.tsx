@@ -79,7 +79,7 @@ const BookingManagement = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState<'payment.transaction_date' | 'payment.payment_amount' | 'status' | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const itemsPerPage = 8;
+  const itemsPerPage = 10;
   const { toast } = useToast();
   const location = useLocation();
   const queryParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -131,6 +131,9 @@ interface FetchBookingsParams {
     fetchBookings();
   }, [fetchBookings]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   const handleSort = (column: 'payment.transaction_date' | 'payment.payment_amount' | 'status') => {
     if (sortBy === column) {
