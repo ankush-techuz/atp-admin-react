@@ -170,7 +170,6 @@ const AddOns = () => {
       setCourseTypes(courseTypesResponse || []);
 
       const addOnsResponse = await httpServices.getData<{ result: AddOn[]; pagination: { total: number } }>(`${COURSE_ADDON_LIST_URL}?page=${page}&perPage=${itemsPerPage}`);
-      // Ensure addOnsResponse.result is an array before setting state
       const fetchedAddOns = Array.isArray(addOnsResponse.result) ? addOnsResponse.result : [];
       setAddOns(fetchedAddOns);
       setTotalPages(Math.ceil(addOnsResponse.pagination.total / itemsPerPage));
@@ -212,7 +211,7 @@ const AddOns = () => {
       total_amount: String(addOn.total_amount),
       discount_amount: addOn.discount_amount ? String(addOn.discount_amount) : '',
       description: addOn.description,
-      course_type: addOn.course_type,
+      course_type: String(addOn.course_type),
     });
     setIsDialogOpen(true);
   };
