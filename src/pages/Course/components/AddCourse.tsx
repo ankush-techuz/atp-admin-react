@@ -20,19 +20,25 @@ import { Textarea } from '@/components/ui/textarea';
 const imageUrl = import.meta.env.VITE_MINIO_IMAGE_URL;
 const formSchema = {
   title: z.string().min(1, { message: "Title is required" })
-  .min(8, { message: "Title must be at least 8 characters" }),
+  .min(8, { message: "Title must be at least 8 characters" })
+  .max(45, { message: "Title must be at most 45 characters" }),
   course_type: z.string().min(1, { message: 'Course Type is required' }),
   category_id: z.string().min(1, { message: 'Category is required' }),
   content: z.string().min(1, { message: 'Content is required' }),
-  about_course:  z.string().trim().min(1, { message: "About Course is required" }),
+  about_course:  z.string().trim().min(1, { message: "About Course is required" })
+  .max(500, { message: "About Course must be at most 500 characters" }),
+  introduction:  z.string().trim().min(1, { message: "Course Introduction is required" })
+  .max(400, { message: "Course Introduction must be at most 400 characters" }),
   course_feature: z.string().min(1, { message: 'Course Features are required' }),
   duration: z.string().min(1, { message: "Duration is required" })
   .min(2, { message: "Duration must be at least 2 characters" }), 
   total_amount: z.string()
     .min(1, { message: 'Total Amount is required' })
+    .max(6, { message: 'Total Amount must be at most 6 digit' })
     .regex(/^\d+$/, { message: 'Only numbers are allowed for Total Amount' }),
   deposit_amount: z.string()
     .min(1, { message: 'Deposit Amount is required' })
+    .max(6, { message: 'Deposit Amount must be at most 6 digit' })
     .regex(/^\d+$/, { message: 'Only numbers are allowed for Deposit Amount' }),
   cover_image_preview: z.string().optional(),
 };
@@ -109,6 +115,7 @@ interface CourseData {
   category_id: number;
   content: string | null; // Changed to allow null
   about_course: string | null; // New field
+  introduction: string | null;
   course_feature: string | null; // New field
   duration: string;
   total_amount: number;
@@ -138,6 +145,7 @@ const AddCourse = () => {
       deposit_amount: '',
       cover_image_preview: '',
       about_course: "",
+      introduction: "",
       course_feature: "",
     },
   });
@@ -191,6 +199,7 @@ const AddCourse = () => {
             content: response.content || "",
             course_feature: response.course_feature || "",
             about_course: response.about_course || "",
+            introduction: response.introduction || "",
             duration: response.duration,
             total_amount: response.total_amount.toString(),
             deposit_amount: response.deposit_amount.toString(),
@@ -236,6 +245,7 @@ const AddCourse = () => {
       formData.append('category_id', String(parseInt(values.category_id)));
       formData.append('content', values.content);
       formData.append('about_course', values.about_course || '');
+      formData.append('introduction', values.introduction || '');      
       formData.append('course_feature', values.course_feature || '');
       formData.append('duration', values.duration);
       formData.append('total_amount', String(parseFloat(values.total_amount)));
@@ -417,6 +427,24 @@ const AddCourse = () => {
                     <FormControl>
                       <Textarea
                         placeholder="Enter a brief description about the course"
+                        {...field}
+                        className="min-h-[100px] text-base text-gray-900 placeholder:text-gray-500 border-gray-300 focus:border-primary/50 focus:ring-primary/25"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="introduction"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-base font-medium text-gray-900">Course Introduction</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Enter a course introduction"
                         {...field}
                         className="min-h-[100px] text-base text-gray-900 placeholder:text-gray-500 border-gray-300 focus:border-primary/50 focus:ring-primary/25"
                       />

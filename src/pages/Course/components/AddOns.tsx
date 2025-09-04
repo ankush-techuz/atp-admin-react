@@ -50,19 +50,34 @@ interface CourseType {
 const addOnFormSchema = z.object({
   hours: z.preprocess(
     (val) => String(val),
-    z.string().min(1, 'Hours must be at least 1')
+    z.string().min(1, 'Hours must be at least 1 digit')
+    .max(2, { message: 'Hours must be at most 2 digit' })
   ),
   total_amount: z.preprocess(
     (val) => String(val),
     z.string().min(1, 'Total Amount must be at least 1')
+    .max(6, { message: 'Total Amount must be at most 6 digit' })
   ),
   discount_amount: z.preprocess(
     (val) => String(val),
     z.string().min(0, 'Discount Amount cannot be negative')
+    .max(6, { message: 'Discount Amount must be at most 6 digit' })
   ),
-  description: z.string().min(1, 'Description is required'),
-  course_type: z.string().optional(), // Optional as per existing logic
-});
+  description: z.string().min(1, 'Description is required')
+  .max(150,"Description must be at most 150 characters" ),
+  course_type: z.string().nullable().optional(), // Optional as per existing logic
+})
+.refine(
+  (data) => {
+    const total = Number(data.total_amount);
+    const discount = Number(data.discount_amount);
+    return discount < total;
+  },
+  {
+    path: ["discount_amount"], // attach error to discount field
+    message: "Discount Amount must be less than Total Amount",
+  }
+);
 
 type AddOnFormData = z.infer<typeof addOnFormSchema>;
 
