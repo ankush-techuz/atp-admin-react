@@ -13,12 +13,20 @@ interface DashboardLayoutProps {
 }
 const sidebarItems = [{
   id: ROUTES.userList,
-  label: 'User Management',
+  label: 'Users',
   icon: Users
 }, {
     id: ROUTES.courses,
-    label: 'Course Management',
+    label: 'Courses',
   icon: FileText
+}, {
+  id: ROUTES.addOns,
+  label: 'Add ons',
+icon: FileText
+}, {
+  id: ROUTES.hotels,
+  label: 'Hotels',
+icon: FileText
 },
 ];
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({
@@ -43,6 +51,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     [ROUTES.addOns.split('/:')[0]]: { title: 'Add-ons Management', description: 'Manage course add-ons' },
     [ROUTES.schedules.split('/:')[0]]: { title: 'Schedules Management', description: 'Manage course schedules' },
     [ROUTES.bookings.split('/:')[0]]: { title: 'Bookings', description: 'Manage all user bookings' },
+    [ROUTES.hotels.split('/:')[0]]: { title: 'Hotel Management', description: 'Manage course hotels' },
   };
 
   const getActivePageDetails = () => {

@@ -1,5 +1,5 @@
 import AddOns from '../components/AddOns';
 
 export const AddOnsRoutes = [
-  { path: '/courses/add-ons', element: <AddOns /> },
+  { path: '/course/add-ons', element: <AddOns /> },
 ];

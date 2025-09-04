@@ -48,38 +48,95 @@ interface CourseType {
 }
 
 const addOnFormSchema = z.object({
-  hours: z.preprocess(
-    (val) => String(val),
-    z.string().min(1, 'Hours must be at least 1 digit')
-    .max(2, { message: 'Hours must be at most 2 digit' })
-  ),
-  total_amount: z.preprocess(
-    (val) => String(val),
-    z.string().min(1, 'Total Amount must be at least 1')
-    .max(6, { message: 'Total Amount must be at most 6 digit' })
-  ),
-  discount_amount: z.preprocess(
-    (val) => String(val),
-    z.string().min(0, 'Discount Amount cannot be negative')
-    .max(6, { message: 'Discount Amount must be at most 6 digit' })
-  ),
-  description: z.string().min(1, 'Description is required')
-  .max(150,"Description must be at most 150 characters" ),
-  course_type: z.string().nullable().optional(), // Optional as per existing logic
-})
-.refine(
-  (data) => {
-    const total = Number(data.total_amount);
-    const discount = Number(data.discount_amount);
-    return discount < total;
-  },
-  {
-    path: ["discount_amount"], // attach error to discount field
-    message: "Discount Amount must be less than Total Amount",
+  hours: z.string().min(1, 'Hours is required'),
+  total_amount: z.string().min(1, 'Total Amount is required'),
+  discount_amount: z.string().optional(),
+  description: z.string().min(1, 'Description is required').max(150, "Description must be at most 150 characters"),
+  course_type: z.string().nullable().optional(),
+}).superRefine((data, ctx) => {
+  const hours = Number(data.hours);
+  if (isNaN(hours)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['hours'],
+      message: 'Hours must be a number',
+    });
+  } else {
+    if (hours < 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['hours'],
+        message: 'Hours must be at least 1',
+      });
+    }
+    if (hours > 99) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['hours'],
+        message: 'Hours must be at most 99',
+      });
+    }
   }
-);
 
-type AddOnFormData = z.infer<typeof addOnFormSchema>;
+  const totalAmount = Number(data.total_amount);
+  if (isNaN(totalAmount)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['total_amount'],
+      message: 'Total Amount must be a number',
+    });
+  } else {
+    if (totalAmount < 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['total_amount'],
+        message: 'Total Amount must be at least 1',
+      });
+    }
+    if (totalAmount > 999999) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['total_amount'],
+        message: 'Total Amount must be at most 999999',
+      });
+    }
+  }
+
+  if (data.discount_amount) {
+    const discountAmount = Number(data.discount_amount);
+    if (isNaN(discountAmount)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['discount_amount'],
+        message: 'Discount Amount must be a number',
+      });
+    } else {
+      if (discountAmount < 1) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['discount_amount'],
+          message: 'Discount Amount must be at least 1',
+        });
+      }
+      if (discountAmount > 999999) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['discount_amount'],
+          message: 'Discount Amount must be at most 999999',
+        });
+      }
+      if (discountAmount >= totalAmount) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['discount_amount'],
+          message: 'Discount Amount must be less than Total Amount',
+        });
+      }
+    }
+  }
+});
+
+type AddOnFormValues = z.infer<typeof addOnFormSchema>;
 
 const AddOns = () => {
   const { toast } = useToast();
@@ -88,7 +145,7 @@ const AddOns = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentAddOn, setCurrentAddOn] = useState<AddOn | null>(null);
   
-  const addOnForm = useForm<AddOnFormData>({
+  const addOnForm = useForm<AddOnFormValues>({
     resolver: zodResolver(addOnFormSchema),
     defaultValues: {
       hours: '',
@@ -143,7 +200,7 @@ const AddOns = () => {
       total_amount: '',
       discount_amount: '',
       description: '',
-      course_type: undefined,
+      course_type: '',
     });
     setIsDialogOpen(true);
   };
@@ -151,9 +208,9 @@ const AddOns = () => {
   const handleEditAddOn = (addOn: AddOn) => {
     setCurrentAddOn(addOn);
     addOnForm.reset({
-      hours: addOn.hours,
-      total_amount: addOn.total_amount,
-      discount_amount: addOn.discount_amount,
+      hours: String(addOn.hours),
+      total_amount: String(addOn.total_amount),
+      discount_amount: addOn.discount_amount ? String(addOn.discount_amount) : '',
       description: addOn.description,
       course_type: addOn.course_type,
     });
@@ -178,12 +235,18 @@ const AddOns = () => {
     }
   };
 
-  const onSubmit = async (values: AddOnFormData) => {
+  const onSubmit = async (values: AddOnFormValues) => {
     try {
       const payload = {
         ...values,
+        hours: Number(values.hours),
+        total_amount: Number(values.total_amount),
+        discount_amount: values.discount_amount ? Number(values.discount_amount) : undefined,
         id: currentAddOn?.id, // Include ID if in edit mode
       };
+      if(!payload.course_type) {
+        delete payload.course_type;
+      }
 
       if (currentAddOn) {
         await httpServices.postData(`${COURSE_ADDON_CREATE_URL}`, payload);
@@ -223,11 +286,11 @@ const AddOns = () => {
     <div className="container mx-auto py-10">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center">
-          <Link to="/courses">
+          {/* <Link to="/courses">
             <Button variant="ghost" size="icon" className="text-gray-700 hover:bg-gray-100">
               <ChevronLeft className="w-6 h-6" />
             </Button>
-          </Link>
+          </Link> */}
           <h1 className="text-3xl font-bold">Add-Ons</h1>
         </div>
         <Button onClick={handleAddAddOn}>
@@ -334,7 +397,6 @@ const AddOns = () => {
                           type="number"
                           placeholder='Add Hours'
                           {...field}
-                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
                       </FormControl>
                       <FormMessage />
@@ -357,7 +419,6 @@ const AddOns = () => {
                           type="number"
                           placeholder='Add Total Amount'
                           {...field}
-                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
                       </FormControl>
                       <FormMessage />
@@ -380,7 +441,6 @@ const AddOns = () => {
                           type="number"
                           placeholder='Add Discount Amount'
                           {...field}
-                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
                         />
                       </FormControl>
                       <FormMessage />

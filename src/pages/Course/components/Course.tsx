@@ -252,10 +252,14 @@ const CourseManagement = () => {
             <p className="text-gray-600 mt-1 font-light text-base">Manage your flight courses and their details</p>
           </div>
           <div className="flex gap-3">
-            <Button onClick={() => navigate('/courses/add-ons')} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 font-normal">
+            {/* <Button onClick={() => navigate('/courses/add-ons')} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 font-normal">
               <Plus className="w-4 h-4 mr-2" />
               Add-Ons
             </Button>
+            <Button onClick={() => navigate('/courses/hotels')} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 font-normal">
+              <Plus className="w-4 h-4 mr-2" />
+              Hotels
+            </Button> */}
             <Button onClick={handleAddCourseClick} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 font-normal">
               <Plus className="w-4 h-4 mr-2" />
               Add Course

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from "@/shared/utils/routes";
@@ -15,7 +15,9 @@ const PrivateLayout = () => {
 
   return (
     <DashboardLayout currentPage={currentPage} onPageChange={handlePageChange}>
-      <Outlet />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Outlet />
+      </Suspense>
     </DashboardLayout>
   );
 };

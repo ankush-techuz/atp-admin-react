@@ -6,6 +6,7 @@ import { StaticPagesRoutes } from './StaticPages';
 import { UserRoutes } from './User';
 import { AddOnsRoutes } from './Course/AddOns';
 import { SchedulesRoutes } from './Course/Schedules';
+import { HotelsRoutes } from './Hotels/routes';
 
 export {
   AuthRoutes,
@@ -16,6 +17,7 @@ export {
   UserRoutes,
   AddOnsRoutes,
   SchedulesRoutes,
+  HotelsRoutes,
 }
 
 import { CourseManagement, AddCourse } from './Course';

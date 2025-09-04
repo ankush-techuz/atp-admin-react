@@ -26,3 +26,7 @@ export const COURSE_LOCATION_URL = 'course/location';
 
 // Booking
 export const BOOKING_LIST_URL = 'admin/booking';
+
+// Hotels
+export const HOTEL_LIST_URL = 'admin/hotel';
+export const HOTEL_ADD_EDIT_URL = 'admin/hotel';

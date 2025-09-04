@@ -16,9 +16,11 @@ export const ROUTES = {
     staticPages: '/static-pages',
 
     courses: '/courses',
-    addOns: '/courses/add-ons',
+    addOns: '/course/add-ons',
     schedules: '/courses/schedules/:course_type_id',
 
     // Bookings
-    bookings: '/bookings'
+    bookings: '/bookings',
+
+    hotels: '/course/hotels'
 }
