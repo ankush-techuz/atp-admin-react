@@ -263,13 +263,15 @@ const AddCourse = () => {
         await httpServices.postData(`${COURSE_CREATE_URL}`, formData, headers);
         toast({
           title: "Course Updated",
-          description: "Course has been successfully updated."
+          description: "Course has been successfully updated.",
+          variant: 'success',
         });
       } else {
         await httpServices.postData(COURSE_CREATE_URL, formData, headers);
         toast({
           title: "Course Added",
-          description: "New course has been successfully added."
+          description: "New course has been successfully added.",
+          variant: 'success',
         });
       }
       navigate('/courses');

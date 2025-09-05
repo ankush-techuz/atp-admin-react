@@ -77,6 +77,7 @@ const AddHotel: React.FC<AddHotelProps> = ({ isOpen, onClose, onSuccess, initial
         toast({
           title: 'Hotel updated',
           description: 'Hotel information has been successfully updated.',
+          variant: 'success',
         });
       } else {
         // Add new hotel
@@ -84,6 +85,7 @@ const AddHotel: React.FC<AddHotelProps> = ({ isOpen, onClose, onSuccess, initial
         toast({
           title: 'Hotel added',
           description: 'New hotel has been successfully added.',
+          variant: 'success',
         });
       }
       onSuccess();

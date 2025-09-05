@@ -222,6 +222,7 @@ const AddOns = () => {
       toast({
         title: 'Success',
         description: 'Add-on deleted successfully.',
+        variant: 'success',
       });
       fetchInitialData(currentPage);
     } catch (error) {
@@ -253,12 +254,14 @@ const AddOns = () => {
         toast({
           title: 'Success',
           description: 'Add-on updated successfully.',
+          variant: 'success',
         });
       } else {
         await httpServices.postData(COURSE_ADDON_CREATE_URL, payload);
         toast({
           title: 'Success',
           description: 'Add-on created successfully.',
+          variant: 'success',
         });
       }
       setIsDialogOpen(false);

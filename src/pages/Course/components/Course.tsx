@@ -196,7 +196,8 @@ const CourseManagement = () => {
       await httpServices.deleteData(`course/delete/${selectedCourse.id}`); // Assuming a delete endpoint
       toast({
         title: "Course deleted",
-        description: "Course has been successfully deleted."
+        description: "Course has been successfully deleted.",
+        variant: 'success',
       });
       setIsDeleteDialogOpen(false);
       setSelectedCourse(null);

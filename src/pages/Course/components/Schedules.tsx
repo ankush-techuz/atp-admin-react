@@ -334,6 +334,7 @@ const Schedules = () => {
       toast({
         title: "Success",
         description: "Schedule deleted successfully.",
+        variant: 'success',
       });
       fetchSchedules(currentPage);
     } catch (error) {
@@ -371,12 +372,14 @@ const Schedules = () => {
         toast({
           title: "Success",
           description: "Schedule updated successfully.",
+          variant: 'success',
         });
       } else {
         await httpServices.postData(COURSE_SCHEDULE_CREATE_URL, updateFormData);
         toast({
           title: "Success",
           description: "Schedule created successfully.",
+          variant: 'success',
         });
       }
       setIsDialogOpen(false);

@@ -47,17 +47,19 @@ const Login = () => {
         toast({
           title: "Welcome back!",
           description: "You have successfully logged in.",
+          variant: 'success',
         });
         setData(CONSTANT.ACCESS_TOKEN, data?.token);
         setData(CONSTANT.USER_DETAILS, JSON.stringify(data?.user));
         navigate(ROUTES.userList);
       }
-    } catch (error: { message?: string }) {
+    } catch (error: unknown) {
       console.error("Login failed:", error);
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: error?.message || "An unexpected error occurred.",
+        description:
+          error instanceof Error ? error.message : "An unexpected error occurred.",
       });
     } finally {
       setIsLoading(false);
