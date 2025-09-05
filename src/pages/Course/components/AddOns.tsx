@@ -211,7 +211,7 @@ const AddOns = () => {
       total_amount: String(addOn.total_amount),
       discount_amount: addOn.discount_amount ? String(addOn.discount_amount) : '',
       description: addOn.description,
-      course_type: String(addOn.course_type),
+      course_type: addOn.course_type ? String(addOn.course_type) : '',
     });
     setIsDialogOpen(true);
   };
@@ -236,6 +236,7 @@ const AddOns = () => {
 
   const onSubmit = async (values: AddOnFormValues) => {
     try {
+      console.info(values);
       const payload = {
         ...values,
         hours: Number(values.hours),
