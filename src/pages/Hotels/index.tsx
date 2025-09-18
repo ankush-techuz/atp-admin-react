@@ -131,7 +131,8 @@ const Hotels = () => {
             });
       toast({
         title: "Hotel deleted",
-        description: "Hotel has been successfully deleted."
+        description: "Hotel has been successfully deleted.",
+        variant: "success",
       });
       setIsDeleteDialogOpen(false);
       setSelectedHotel(null);

@@ -11,8 +11,9 @@ export const USER_DELETE_URL = 'admin/user/delete';
 export const COURSE_TYPE_URL = 'course/type';
 export const COURSE_CATEGORY_URL = 'course/category';
 export const COURSE_CREATE_URL = 'course/create';
-export const COURSE_GET_BY_ID_URL = 'admin/course';
+export const COURSE_GET_BY_ID_URL = '/course';
 export const COURSE_UPDATE_URL = 'course/update';
+export const GET_ALL_COURSES = "admin/courses";
 
 // Course Add-Ons
 export const COURSE_ADDON_LIST_URL = 'course/add-on-list';

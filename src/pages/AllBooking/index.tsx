@@ -110,7 +110,7 @@ const AllBooking = () => {
   const fetchCourses = async () => {
     try {
       const response = await httpServices.getData<Course[]>(
-        reqUrl.COURSE_GET_BY_ID_URL
+        reqUrl.GET_ALL_COURSES
       );
       setCourses(response);
       const selectedCourse = response.reduce((min, item) =>
@@ -217,7 +217,6 @@ const AllBooking = () => {
           <SelectContent>
             {courses.length > 0 ? (
               <>
-                <SelectItem value={null}>All Courses</SelectItem>
                 {courses.map((course) => (
                   <SelectItem key={course.id} value={course.id}>
                     {course.title}
