@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { useToast } from '@/hooks/use-toast';
 import { httpServices } from '@/shared/services/http.service';
-import { HOTEL_LIST_URL, HOTEL_ADD_EDIT_URL, COURSE_LOCATION_URL } from '@/shared/services/reqUrl.service';
+import { HOTEL_LIST_URL, HOTEL_ADD_EDIT_URL, COURSE_LOCATION_URL, DELETE_URL } from '@/shared/services/reqUrl.service';
 import AddHotel from './components/AddHotel'; // Import the AddHotel component
 
 interface HotelData {
@@ -125,7 +125,10 @@ const Hotels = () => {
   const handleDeleteHotel = async () => {
     if (!selectedHotel) return;
     try {
-      await httpServices.deleteData(`${HOTEL_ADD_EDIT_URL}/${selectedHotel.id}`); // Assuming delete uses the same URL with ID
+      await httpServices.deleteData(`${DELETE_URL}`, {
+              type: "hotel",
+              id: selectedHotel.id,
+            });
       toast({
         title: "Hotel deleted",
         description: "Hotel has been successfully deleted."

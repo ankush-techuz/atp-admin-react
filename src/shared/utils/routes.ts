@@ -21,6 +21,7 @@ export const ROUTES = {
 
     // Bookings
     bookings: '/bookings',
+    allBooking: '/all-booking',
 
     hotels: '/course/hotels'
 }

@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useCallback } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -7,9 +7,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { PlusCircledIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { PlusCircledIcon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import {
   Dialog,
   DialogContent,
@@ -17,21 +17,40 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import { useToast } from '@/components/ui/use-toast';
-import { httpServices } from '@/shared/services/http.service';
-import { COURSE_ADDON_CREATE_URL, COURSE_ADDON_LIST_URL, COURSE_TYPE_URL } from '@/shared/services/reqUrl.service';
-import { APP_ROUTES } from '@/shared/utils/enums';
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
-import { ChevronLeft } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/components/ui/use-toast";
+import { httpServices } from "@/shared/services/http.service";
+import {
+  COURSE_ADDON_CREATE_URL,
+  COURSE_ADDON_LIST_URL,
+  COURSE_TYPE_URL,
+  DELETE_URL,
+} from "@/shared/services/reqUrl.service";
+import { APP_ROUTES } from "@/shared/utils/enums";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { ChevronLeft } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 
 interface AddOn {
   id?: number;
@@ -47,94 +66,99 @@ interface CourseType {
   name: string;
 }
 
-const addOnFormSchema = z.object({
-  hours: z.string().min(1, 'Hours is required'),
-  total_amount: z.string().min(1, 'Total Amount is required'),
-  discount_amount: z.string().optional(),
-  description: z.string().min(1, 'Description is required').max(150, "Description must be at most 150 characters"),
-  course_type: z.string().nullable().optional(),
-}).superRefine((data, ctx) => {
-  const hours = Number(data.hours);
-  if (isNaN(hours)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['hours'],
-      message: 'Hours must be a number',
-    });
-  } else {
-    if (hours < 1) {
+const addOnFormSchema = z
+  .object({
+    hours: z.string().min(1, "Hours is required"),
+    total_amount: z.string().min(1, "Total Amount is required"),
+    discount_amount: z.string().optional(),
+    description: z
+      .string()
+      .min(1, "Description is required")
+      .max(150, "Description must be at most 150 characters"),
+    course_type: z.string().nullable().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const hours = Number(data.hours);
+    if (isNaN(hours)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ['hours'],
-        message: 'Hours must be at least 1',
-      });
-    }
-    if (hours > 99) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['hours'],
-        message: 'Hours must be at most 99',
-      });
-    }
-  }
-
-  const totalAmount = Number(data.total_amount);
-  if (isNaN(totalAmount)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['total_amount'],
-      message: 'Total Amount must be a number',
-    });
-  } else {
-    if (totalAmount < 1) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['total_amount'],
-        message: 'Total Amount must be at least 1',
-      });
-    }
-    if (totalAmount > 999999) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['total_amount'],
-        message: 'Total Amount must be at most 999999',
-      });
-    }
-  }
-
-  if (data.discount_amount) {
-    const discountAmount = Number(data.discount_amount);
-    if (isNaN(discountAmount)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['discount_amount'],
-        message: 'Discount Amount must be a number',
+        path: ["hours"],
+        message: "Hours must be a number",
       });
     } else {
-      if (discountAmount < 1) {
+      if (hours < 1) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['discount_amount'],
-          message: 'Discount Amount must be at least 1',
+          path: ["hours"],
+          message: "Hours must be at least 1",
         });
       }
-      if (discountAmount > 999999) {
+      if (hours > 99) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['discount_amount'],
-          message: 'Discount Amount must be at most 999999',
-        });
-      }
-      if (discountAmount >= totalAmount) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['discount_amount'],
-          message: 'Discount Amount must be less than Total Amount',
+          path: ["hours"],
+          message: "Hours must be at most 99",
         });
       }
     }
-  }
-});
+
+    const totalAmount = Number(data.total_amount);
+    if (isNaN(totalAmount)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["total_amount"],
+        message: "Total Amount must be a number",
+      });
+    } else {
+      if (totalAmount < 1) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["total_amount"],
+          message: "Total Amount must be at least 1",
+        });
+      }
+      if (totalAmount > 999999) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["total_amount"],
+          message: "Total Amount must be at most 999999",
+        });
+      }
+    }
+
+    if (data.discount_amount) {
+      const discountAmount = Number(data.discount_amount);
+      if (isNaN(discountAmount)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["discount_amount"],
+          message: "Discount Amount must be a number",
+        });
+      } else {
+        if (discountAmount < 1) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["discount_amount"],
+            message: "Discount Amount must be at least 1",
+          });
+        }
+        if (discountAmount > 999999) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["discount_amount"],
+            message: "Discount Amount must be at most 999999",
+          });
+        }
+        if (discountAmount >= totalAmount) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["discount_amount"],
+            message: "Discount Amount must be less than Total Amount",
+          });
+        }
+      }
+    }
+  });
 
 type AddOnFormValues = z.infer<typeof addOnFormSchema>;
 
@@ -144,15 +168,15 @@ const AddOns = () => {
   const [addOns, setAddOns] = useState<AddOn[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentAddOn, setCurrentAddOn] = useState<AddOn | null>(null);
-  
+
   const addOnForm = useForm<AddOnFormValues>({
     resolver: zodResolver(addOnFormSchema),
     defaultValues: {
-      hours: '',
-      total_amount: '',
-      discount_amount: '',
-      description: '',
-      course_type: '',
+      hours: "",
+      total_amount: "",
+      discount_amount: "",
+      description: "",
+      course_type: "",
     },
   });
 
@@ -162,44 +186,54 @@ const AddOns = () => {
   const itemsPerPage = 10; // Assuming 10 items per page for pagination
   const [courseTypes, setCourseTypes] = useState<CourseType[]>([]); // State for course types
 
-  const fetchInitialData = useCallback(async (page: number) => {
-    try {
-      const [courseTypesResponse] = await Promise.all([
-        httpServices.getData<CourseType[]>(COURSE_TYPE_URL)
-      ]);
-      setCourseTypes(courseTypesResponse || []);
+  const fetchInitialData = useCallback(
+    async (page: number) => {
+      try {
+        const [courseTypesResponse] = await Promise.all([
+          httpServices.getData<CourseType[]>(COURSE_TYPE_URL),
+        ]);
+        setCourseTypes(courseTypesResponse || []);
 
-      const addOnsResponse = await httpServices.getData<{ result: AddOn[]; pagination: { total: number } }>(`${COURSE_ADDON_LIST_URL}?page=${page}&perPage=${itemsPerPage}`);
-      const fetchedAddOns = Array.isArray(addOnsResponse.result) ? addOnsResponse.result : [];
-      setAddOns(fetchedAddOns);
-      setTotalPages(Math.ceil(addOnsResponse.pagination.total / itemsPerPage));
-      setTotalAddOnsCount(addOnsResponse.pagination.total); // Set total count from API response
-    } catch (error) {
-      console.error('Error fetching initial data:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to fetch initial data.',
-        variant: 'destructive',
-      });
-    }
-  }, [itemsPerPage, toast]);
+        const addOnsResponse = await httpServices.getData<{
+          result: AddOn[];
+          pagination: { total: number };
+        }>(`${COURSE_ADDON_LIST_URL}?page=${page}&perPage=${itemsPerPage}`);
+        const fetchedAddOns = Array.isArray(addOnsResponse.result)
+          ? addOnsResponse.result
+          : [];
+        setAddOns(fetchedAddOns);
+        setTotalPages(
+          Math.ceil(addOnsResponse.pagination.total / itemsPerPage)
+        );
+        setTotalAddOnsCount(addOnsResponse.pagination.total); // Set total count from API response
+      } catch (error) {
+        console.error("Error fetching initial data:", error);
+        toast({
+          title: "Error",
+          description: "Failed to fetch initial data.",
+          variant: "destructive",
+        });
+      }
+    },
+    [itemsPerPage, toast]
+  );
 
   useEffect(() => {
     fetchInitialData(currentPage);
   }, [currentPage, fetchInitialData]);
 
   const handleCourseTypeChange = (checked: boolean, courseTypeId: string) => {
-    addOnForm.setValue('course_type', checked ? courseTypeId : '');
+    addOnForm.setValue("course_type", checked ? courseTypeId : "");
   };
 
   const handleAddAddOn = () => {
     setCurrentAddOn(null);
     addOnForm.reset({
-      hours: '',
-      total_amount: '',
-      discount_amount: '',
-      description: '',
-      course_type: '',
+      hours: "",
+      total_amount: "",
+      discount_amount: "",
+      description: "",
+      course_type: "",
     });
     setIsDialogOpen(true);
   };
@@ -209,28 +243,33 @@ const AddOns = () => {
     addOnForm.reset({
       hours: String(addOn.hours),
       total_amount: String(addOn.total_amount),
-      discount_amount: addOn.discount_amount ? String(addOn.discount_amount) : '',
+      discount_amount: addOn.discount_amount
+        ? String(addOn.discount_amount)
+        : "",
       description: addOn.description,
-      course_type: addOn.course_type ? String(addOn.course_type) : '',
+      course_type: addOn.course_type ? String(addOn.course_type) : "",
     });
     setIsDialogOpen(true);
   };
 
   const handleDeleteAddOn = async (id: number) => {
     try {
-      await httpServices.deleteData(`${COURSE_ADDON_LIST_URL}/${id}`);
+      await httpServices.deleteData(`${DELETE_URL}`, {
+        type: "addon",
+        id: id,
+      });
       toast({
-        title: 'Success',
-        description: 'Add-on deleted successfully.',
-        variant: 'success',
+        title: "Success",
+        description: "Add-on deleted successfully.",
+        variant: "success",
       });
       fetchInitialData(currentPage);
     } catch (error) {
-      console.error('Error deleting add-on:', error);
+      console.error("Error deleting add-on:", error);
       toast({
-        title: 'Error',
-        description: 'Failed to delete add-on.',
-        variant: 'destructive',
+        title: "Error",
+        description: "Failed to delete add-on.",
+        variant: "destructive",
       });
     }
   };
@@ -242,43 +281,48 @@ const AddOns = () => {
         ...values,
         hours: Number(values.hours),
         total_amount: Number(values.total_amount),
-        discount_amount: values.discount_amount ? Number(values.discount_amount) : undefined,
+        discount_amount: values.discount_amount
+          ? Number(values.discount_amount)
+          : undefined,
         id: currentAddOn?.id, // Include ID if in edit mode
       };
-      if(!payload.course_type) {
+      if (!payload.course_type) {
         delete payload.course_type;
       }
 
       if (currentAddOn) {
         await httpServices.postData(`${COURSE_ADDON_CREATE_URL}`, payload);
         toast({
-          title: 'Success',
-          description: 'Add-on updated successfully.',
-          variant: 'success',
+          title: "Success",
+          description: "Add-on updated successfully.",
+          variant: "success",
         });
       } else {
         await httpServices.postData(COURSE_ADDON_CREATE_URL, payload);
         toast({
-          title: 'Success',
-          description: 'Add-on created successfully.',
-          variant: 'success',
+          title: "Success",
+          description: "Add-on created successfully.",
+          variant: "success",
         });
       }
+      setCurrentPage(1);
       setIsDialogOpen(false);
       fetchInitialData(currentPage);
     } catch (error) {
-      console.error('Error saving add-on:', error);
+      console.error("Error saving add-on:", error);
       toast({
-        title: 'Error',
-        description: 'Failed to save add-on.',
-        variant: 'destructive',
+        title: "Error",
+        description: "Failed to save add-on.",
+        variant: "destructive",
       });
     }
   };
 
   const truncateText = (text: string, maxLength: number) => {
     if (!text) return "";
-    return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
+    return text.length > maxLength
+      ? text.substring(0, maxLength) + "..."
+      : text;
   };
 
   const handlePageChange = (page: number) => {
@@ -309,7 +353,8 @@ const AddOns = () => {
               <TableHead>Total Amount</TableHead>
               <TableHead>Discount Amount</TableHead>
               <TableHead>Description</TableHead>
-              <TableHead>Course Type</TableHead> {/* Added Course Type column */}
+              <TableHead>Course Type</TableHead>{" "}
+              {/* Added Course Type column */}
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -322,13 +367,23 @@ const AddOns = () => {
                   <TableCell>{addOn.discount_amount}</TableCell>
                   <TableCell>{truncateText(addOn.description, 50)}</TableCell>
                   <TableCell>
-                    {courseTypes.find(type => Number(type.id) === Number(addOn.course_type))?.name || '-'}
+                    {courseTypes.find(
+                      (type) => Number(type.id) === Number(addOn.course_type)
+                    )?.name || "-"}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => handleEditAddOn(addOn)}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleEditAddOn(addOn)}
+                    >
                       <Pencil1Icon className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDeleteAddOn(addOn.id!)}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDeleteAddOn(addOn.id!)}
+                    >
                       <TrashIcon className="h-4 w-4" />
                     </Button>
                   </TableCell>
@@ -336,7 +391,9 @@ const AddOns = () => {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center"> {/* Updated colspan to 5 */}
+                <TableCell colSpan={5} className="h-24 text-center">
+                  {" "}
+                  {/* Updated colspan to 5 */}
                   No add-ons found.
                 </TableCell>
               </TableRow>
@@ -349,25 +406,49 @@ const AddOns = () => {
         <div className="border-t border-gray-100 px-6 py-4 bg-gray-50/30">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-600 font-light">
-              Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, totalAddOnsCount)} of {totalAddOnsCount} add-ons
+              Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
+              {Math.min(currentPage * itemsPerPage, totalAddOnsCount)} of{" "}
+              {totalAddOnsCount} add-ons
             </p>
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious onClick={() => handlePageChange(currentPage - 1)} className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'hover:bg-gray-100 text-gray-700 cursor-pointer'} />
+                  <PaginationPrevious
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    className={
+                      currentPage === 1
+                        ? "pointer-events-none opacity-50"
+                        : "hover:bg-gray-100 text-gray-700 cursor-pointer"
+                    }
+                  />
                 </PaginationItem>
                 {Array.from({ length: totalPages }, (_, i) => {
                   const pageNumber = i + 1;
                   return (
                     <PaginationItem key={pageNumber}>
-                      <PaginationLink onClick={() => handlePageChange(pageNumber)} isActive={currentPage === pageNumber} className={currentPage === pageNumber ? 'bg-blue-600 text-white hover:bg-blue-700' : 'hover:bg-gray-100 text-gray-700 cursor-pointer'}>
+                      <PaginationLink
+                        onClick={() => handlePageChange(pageNumber)}
+                        isActive={currentPage === pageNumber}
+                        className={
+                          currentPage === pageNumber
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "hover:bg-gray-100 text-gray-700 cursor-pointer"
+                        }
+                      >
                         {pageNumber}
                       </PaginationLink>
                     </PaginationItem>
                   );
                 })}
                 <PaginationItem>
-                  <PaginationNext onClick={() => handlePageChange(currentPage + 1)} className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'hover:bg-gray-100 text-gray-700 cursor-pointer'} />
+                  <PaginationNext
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    className={
+                      currentPage === totalPages
+                        ? "pointer-events-none opacity-50"
+                        : "hover:bg-gray-100 text-gray-700 cursor-pointer"
+                    }
+                  />
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
@@ -378,19 +459,29 @@ const AddOns = () => {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{currentAddOn ? 'Edit Add-On' : 'Add New Add-On'}</DialogTitle>
+            <DialogTitle>
+              {currentAddOn ? "Edit Add-On" : "Add New Add-On"}
+            </DialogTitle>
             <DialogDescription>
-              {currentAddOn ? 'Edit the details of the add-on.' : 'Fill in the details for the new add-on.'}
+              {currentAddOn
+                ? "Edit the details of the add-on."
+                : "Fill in the details for the new add-on."}
             </DialogDescription>
           </DialogHeader>
           <Form {...addOnForm}>
-            <form onSubmit={addOnForm.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+            <form
+              onSubmit={addOnForm.handleSubmit(onSubmit)}
+              className="grid gap-4 py-4"
+            >
               <FormField
                 control={addOnForm.control}
                 name="hours"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-4 items-center gap-4">
-                    <FormLabel htmlFor="hours" className="text-right text-gray-900">
+                    <FormLabel
+                      htmlFor="hours"
+                      className="text-right text-gray-900"
+                    >
                       Hours
                     </FormLabel>
                     <div className="col-span-3">
@@ -398,7 +489,7 @@ const AddOns = () => {
                         <Input
                           id="hours"
                           type="number"
-                          placeholder='Add Hours'
+                          placeholder="Add Hours"
                           {...field}
                         />
                       </FormControl>
@@ -412,7 +503,10 @@ const AddOns = () => {
                 name="total_amount"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-4 items-center gap-4">
-                    <FormLabel htmlFor="total_amount" className="text-right text-gray-900">
+                    <FormLabel
+                      htmlFor="total_amount"
+                      className="text-right text-gray-900"
+                    >
                       Total Amount
                     </FormLabel>
                     <div className="col-span-3">
@@ -420,7 +514,7 @@ const AddOns = () => {
                         <Input
                           id="total_amount"
                           type="number"
-                          placeholder='Add Total Amount'
+                          placeholder="Add Total Amount"
                           {...field}
                         />
                       </FormControl>
@@ -434,7 +528,10 @@ const AddOns = () => {
                 name="discount_amount"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-4 items-center gap-4">
-                    <FormLabel htmlFor="discount_amount" className="text-right text-gray-900">
+                    <FormLabel
+                      htmlFor="discount_amount"
+                      className="text-right text-gray-900"
+                    >
                       Discount Amount
                     </FormLabel>
                     <div className="col-span-3">
@@ -442,7 +539,7 @@ const AddOns = () => {
                         <Input
                           id="discount_amount"
                           type="number"
-                          placeholder='Add Discount Amount'
+                          placeholder="Add Discount Amount"
                           {...field}
                         />
                       </FormControl>
@@ -456,15 +553,15 @@ const AddOns = () => {
                 name="description"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-4 items-center gap-4">
-                    <FormLabel htmlFor="description" className="text-right text-gray-900">
+                    <FormLabel
+                      htmlFor="description"
+                      className="text-right text-gray-900"
+                    >
                       Description
                     </FormLabel>
                     <div className="col-span-3">
                       <FormControl>
-                        <Textarea
-                          id="description"
-                          {...field}
-                        />
+                        <Textarea id="description" {...field} />
                       </FormControl>
                       <FormMessage />
                     </div>
@@ -476,20 +573,36 @@ const AddOns = () => {
                 name="course_type"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-4 items-center gap-4">
-                    <FormLabel htmlFor="course_type" className="text-right text-gray-900">
+                    <FormLabel
+                      htmlFor="course_type"
+                      className="text-right text-gray-900"
+                    >
                       Course Type
                     </FormLabel>
                     <div className="col-span-3 flex items-center space-x-2">
                       {courseTypes
-                        .filter(type => type.name.trim().toLowerCase() === 'time building')
+                        .filter(
+                          (type) =>
+                            type.name.trim().toLowerCase() === "time building"
+                        )
                         .map((type) => (
-                          <div key={type.id} className="flex items-center space-x-2">
+                          <div
+                            key={type.id}
+                            className="flex items-center space-x-2"
+                          >
                             <Checkbox
                               id={`course_type_${type.id}`}
                               checked={Number(field.value) === type.id}
-                              onCheckedChange={(checked) => handleCourseTypeChange(checked as boolean, type.id.toString())}
+                              onCheckedChange={(checked) =>
+                                handleCourseTypeChange(
+                                  checked as boolean,
+                                  type.id.toString()
+                                )
+                              }
                             />
-                            <Label htmlFor={`course_type_${type.id}`}>{type.name}</Label>
+                            <Label htmlFor={`course_type_${type.id}`}>
+                              {type.name}
+                            </Label>
                           </div>
                         ))}
                     </div>
@@ -498,9 +611,7 @@ const AddOns = () => {
                 )}
               />
               <DialogFooter>
-                <Button type="submit">
-                  Save changes
-                </Button>
+                <Button type="submit">Save changes</Button>
               </DialogFooter>
             </form>
           </Form>

@@ -26,7 +26,7 @@ import { httpServices } from "@/shared/services/http.service";
 import {
   COURSE_SCHEDULE_LIST_URL,
   COURSE_SCHEDULE_CREATE_URL,
-  COURSE_SCHEDULE_DELETE_URL,
+  DELETE_URL,
   COURSE_LOCATION_URL,
   COURSE_GET_BY_ID_URL,
 } from "@/shared/services/reqUrl.service";
@@ -254,6 +254,7 @@ const Schedules = () => {
         COURSE_LOCATION_URL
       );
       setLocations(response);
+      console.info(response);
     } catch (error) {
       console.error("Error fetching locations:", error);
       toast({
@@ -329,13 +330,17 @@ const Schedules = () => {
     if (scheduleToDelete === null) return;
     try {
       await httpServices.deleteData(
-        `${COURSE_SCHEDULE_DELETE_URL}/${scheduleToDelete}`
+        `${DELETE_URL}`, {
+          type: 'schedule',
+          id: scheduleToDelete
+        }
       );
       toast({
         title: "Success",
         description: "Schedule deleted successfully.",
         variant: 'success',
       });
+      setCurrentPage(1);
       fetchSchedules(currentPage);
     } catch (error) {
       console.error("Error deleting schedule:", error);

@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { FilterDropdown } from '@/components/FilterDropdown';
 import { formatDate } from '@/shared/utils/helper';
 import { httpServices } from '@/shared/services/http.service';
-import { COURSE_TYPE_URL, COURSE_CATEGORY_URL } from '@/shared/services/reqUrl.service';
+import { COURSE_TYPE_URL, COURSE_CATEGORY_URL, DELETE_URL } from '@/shared/services/reqUrl.service';
 import { Link, useNavigate } from 'react-router-dom';
 
 interface CourseType {
@@ -193,7 +193,10 @@ const CourseManagement = () => {
   const handleDeleteCourse = async () => {
     if (!selectedCourse) return;
     try {
-      await httpServices.deleteData(`course/delete/${selectedCourse.id}`); // Assuming a delete endpoint
+      await httpServices.deleteData(`${DELETE_URL}`, {
+              type: "course",
+              id: selectedCourse.id,
+            });
       toast({
         title: "Course deleted",
         description: "Course has been successfully deleted.",

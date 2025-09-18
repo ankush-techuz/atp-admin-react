@@ -59,7 +59,7 @@ export const httpServices = {
 		return response as T;
 	},
 	deleteData: async <T>(reqUrl: string, params = {}): Promise<T> => {
-		const response = await axios.delete(reqUrl, { params });
+		const response = await axios.delete(reqUrl, { data: params });
 		return response as T;
 	}
 }

@@ -27,6 +27,10 @@ icon: FileText
   id: ROUTES.hotels,
   label: 'Hotels',
 icon: FileText
+}, {
+  id: ROUTES.allBooking,
+  label: 'All Booking',
+  icon: CalendarCheck
 },
 ];
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({
@@ -52,6 +56,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     [ROUTES.schedules.split('/:')[0]]: { title: 'Schedules Management', description: 'Manage course schedules' },
     [ROUTES.bookings.split('/:')[0]]: { title: 'Bookings', description: 'Manage all user bookings' },
     [ROUTES.hotels.split('/:')[0]]: { title: 'Hotel Management', description: 'Manage course hotels' },
+    [ROUTES.allBooking]: { title: 'All Booking', description: 'View all bookings' },
   };
 
   const getActivePageDetails = () => {
