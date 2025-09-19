@@ -9,7 +9,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircledIcon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
+import { PlusCircledIcon } from "@radix-ui/react-icons";
+import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ import {
   COURSE_ADDON_CREATE_URL,
   COURSE_ADDON_LIST_URL,
   COURSE_TYPE_URL,
+  COURSE_LOCATION_URL, // Imported COURSE_LOCATION_URL
   DELETE_URL,
 } from "@/shared/services/reqUrl.service";
 import { APP_ROUTES } from "@/shared/utils/enums";
@@ -40,6 +42,12 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ChevronLeft } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -51,6 +59,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface AddOn {
   id?: number;
@@ -59,6 +74,7 @@ interface AddOn {
   discount_amount: string;
   description: string;
   course_type?: string;
+  location_id?: string; // Added location_id
 }
 
 interface CourseType {
@@ -66,9 +82,15 @@ interface CourseType {
   name: string;
 }
 
-const addOnFormSchema = z
-  .object({
-    hours: z.string().min(1, "Hours is required"),
+interface Location {
+  id: number;
+  name: string;
+}
+
+const createAddOnFormSchema = (courseTypes: CourseType[]) =>
+  z
+    .object({
+      hours: z.string().min(1, "Hours is required"),
     total_amount: z.string().min(1, "Total Amount is required"),
     discount_amount: z.string().optional(),
     description: z
@@ -76,8 +98,26 @@ const addOnFormSchema = z
       .min(1, "Description is required")
       .max(150, "Description must be at most 150 characters"),
     course_type: z.string().nullable().optional(),
+    location_id: z.string().nullable().optional(), // Added location_id to schema
   })
   .superRefine((data, ctx) => {
+    // Check if "Time Building" course type is selected
+    const isTimeBuildingSelected =
+      data.course_type &&
+      courseTypes.find(
+        (type) =>
+          Number(type.id) === Number(data.course_type) &&
+          type.name.trim().toLowerCase() === "time building"
+      );
+
+    if (isTimeBuildingSelected && !data.location_id) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["location_id"],
+        message: "Location is required for Time Building course type",
+      });
+    }
+
     const hours = Number(data.hours);
     if (isNaN(hours)) {
       ctx.addIssue({
@@ -157,10 +197,10 @@ const addOnFormSchema = z
           });
         }
       }
-    }
-  });
+      }
+    });
 
-type AddOnFormValues = z.infer<typeof addOnFormSchema>;
+type AddOnFormValues = z.infer<ReturnType<typeof createAddOnFormSchema>>;
 
 const AddOns = () => {
   const { toast } = useToast();
@@ -168,15 +208,18 @@ const AddOns = () => {
   const [addOns, setAddOns] = useState<AddOn[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentAddOn, setCurrentAddOn] = useState<AddOn | null>(null);
+  const [locations, setLocations] = useState<Location[]>([]); // State for locations
+  const [courseTypes, setCourseTypes] = useState<CourseType[]>([]); // State for course types
 
   const addOnForm = useForm<AddOnFormValues>({
-    resolver: zodResolver(addOnFormSchema),
+    resolver: zodResolver(createAddOnFormSchema(courseTypes)),
     defaultValues: {
       hours: "",
       total_amount: "",
       discount_amount: "",
       description: "",
       course_type: "",
+      location_id: "", // Added location_id to defaultValues
     },
   });
 
@@ -184,15 +227,16 @@ const AddOns = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalAddOnsCount, setTotalAddOnsCount] = useState(0); // New state for total count
   const itemsPerPage = 10; // Assuming 10 items per page for pagination
-  const [courseTypes, setCourseTypes] = useState<CourseType[]>([]); // State for course types
 
   const fetchInitialData = useCallback(
     async (page: number) => {
       try {
-        const [courseTypesResponse] = await Promise.all([
+        const [courseTypesResponse, locationsResponse] = await Promise.all([
           httpServices.getData<CourseType[]>(COURSE_TYPE_URL),
+          httpServices.getData<Location[]>(COURSE_LOCATION_URL), // Fetch locations
         ]);
         setCourseTypes(courseTypesResponse || []);
+        setLocations(locationsResponse || []); // Set locations
 
         const addOnsResponse = await httpServices.getData<{
           result: AddOn[];
@@ -248,6 +292,7 @@ const AddOns = () => {
         : "",
       description: addOn.description,
       course_type: addOn.course_type ? String(addOn.course_type) : "",
+      location_id: addOn.location_id ? String(addOn.location_id) : "", // Added location_id to reset
     });
     setIsDialogOpen(true);
   };
@@ -288,6 +333,9 @@ const AddOns = () => {
       };
       if (!payload.course_type) {
         delete payload.course_type;
+      }
+      if (!payload.location_id) { // Delete location_id if not selected
+        delete payload.location_id;
       }
 
       if (currentAddOn) {
@@ -355,6 +403,7 @@ const AddOns = () => {
               <TableHead>Description</TableHead>
               <TableHead>Course Type</TableHead>{" "}
               {/* Added Course Type column */}
+              <TableHead>Location</TableHead> {/* Added Location column */}
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -371,29 +420,36 @@ const AddOns = () => {
                       (type) => Number(type.id) === Number(addOn.course_type)
                     )?.name || "-"}
                   </TableCell>
+                  <TableCell>
+                    {locations.find(
+                      (location) =>
+                        Number(location.id) === Number(addOn.location_id)
+                    )?.name || "-"}
+                  </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEditAddOn(addOn)}
-                    >
-                      <Pencil1Icon className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeleteAddOn(addOn.id!)}
-                    >
-                      <TrashIcon className="h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-gray-100">
+                          <MoreHorizontal className="h-4 w-4 text-gray-500" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-white border-gray-200">
+                        <DropdownMenuItem onClick={() => handleEditAddOn(addOn)} className="hover:bg-gray-50 text-gray-700 cursor-pointer">
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDeleteAddOn(addOn.id!)} className="hover:bg-red-50 text-red-600 focus:text-red-600 cursor-pointer">
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
-                  {" "}
-                  {/* Updated colspan to 5 */}
+                <TableCell colSpan={7} className="h-24 text-center">
                   No add-ons found.
                 </TableCell>
               </TableRow>
@@ -610,6 +666,53 @@ const AddOns = () => {
                   </FormItem>
                 )}
               />
+
+              {/* Location Dropdown - Conditionally rendered */}
+              {addOnForm.watch("course_type") &&
+                courseTypes.find(
+                  (type) =>
+                    Number(type.id) === Number(addOnForm.watch("course_type")) &&
+                    type.name.trim().toLowerCase() === "time building"
+                ) && (
+                  <FormField
+                    control={addOnForm.control}
+                    name="location_id"
+                    render={({ field }) => (
+                      <FormItem className="grid grid-cols-4 items-center gap-4">
+                        <FormLabel
+                          htmlFor="location_id"
+                          className="text-right text-gray-900"
+                        >
+                          Location
+                        </FormLabel>
+                        <div className="col-span-3">
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value || ""}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a location" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {locations.map((location) => (
+                                <SelectItem
+                                  key={location.id}
+                                  value={String(location.id)}
+                                >
+                                  {location.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                )}
+
               <DialogFooter>
                 <Button type="submit">Save changes</Button>
               </DialogFooter>

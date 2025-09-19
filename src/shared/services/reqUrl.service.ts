@@ -37,5 +37,13 @@ export const HOTEL_ADD_EDIT_URL = 'admin/hotel';
 // User Search
 export const USER_SEARCH_URL = 'admin/search-user';
 
+// Categories
+export const CATEGORIES_LIST_URL = 'admin/categories';
+export const CATEGORY_ADD_EDIT_URL = 'admin/category';
+
+// Locations
+export const LOCATION_LIST_URL = 'admin/locations';
+export const LOCATION_ADD_EDIT_URL = 'admin/location';
+
 // Delete
 export const DELETE_URL = 'admin';

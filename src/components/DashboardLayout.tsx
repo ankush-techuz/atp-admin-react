@@ -28,6 +28,14 @@ icon: FileText
   label: 'Hotels',
 icon: FileText
 }, {
+  id: ROUTES.categories,
+  label: 'Categories',
+  icon: FileText
+}, {
+  id: ROUTES.locations,
+  label: 'Locations',
+  icon: FileText
+}, {
   id: ROUTES.allBooking,
   label: 'All Booking',
   icon: CalendarCheck
@@ -56,6 +64,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     [ROUTES.schedules.split('/:')[0]]: { title: 'Schedules Management', description: 'Manage course schedules' },
     [ROUTES.bookings.split('/:')[0]]: { title: 'Bookings', description: 'Manage all user bookings' },
     [ROUTES.hotels.split('/:')[0]]: { title: 'Hotel Management', description: 'Manage course hotels' },
+    [ROUTES.categories]: { title: 'Category Management', description: 'Manage product categories' },
+    [ROUTES.locations]: { title: 'Location Management', description: 'Manage locations' },
     [ROUTES.allBooking]: { title: 'All Booking', description: 'View all bookings' },
   };
 
@@ -144,6 +154,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {sidebarItems.map(item => {
             const isActive = (item.id === ROUTES.courses && location.pathname.startsWith(item.id)) ||
                              (item.id === ROUTES.userList && location.pathname.startsWith(ROUTES.bookings)) ||
+                             (item.id === ROUTES.categories && location.pathname.startsWith(item.id)) ||
+                             (item.id === ROUTES.locations && location.pathname.startsWith(item.id)) ||
                              (location.pathname === item.id);
 
             return (

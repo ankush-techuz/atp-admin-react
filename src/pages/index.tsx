@@ -8,6 +8,8 @@ import { AddOnsRoutes } from './Course/AddOns';
 import { SchedulesRoutes } from './Course/Schedules';
 import { HotelsRoutes } from './Hotels/routes';
 import { AllBookingRoutes } from './AllBooking/routes';
+import { CategoriesRoutes } from './Categories/routes';
+import { LocationRoutes } from './Locations/routes';
 
 export {
   AuthRoutes,
@@ -20,6 +22,8 @@ export {
   SchedulesRoutes,
   HotelsRoutes,
   AllBookingRoutes,
+  CategoriesRoutes,
+  LocationRoutes,
 }
 
 import { CourseManagement, AddCourse } from './Course';

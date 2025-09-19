@@ -11,7 +11,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircledIcon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
+import { PlusCircledIcon } from "@radix-ui/react-icons";
+import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -54,6 +55,12 @@ import {
 import { format, startOfToday, startOfDay, isBefore, isAfter } from "date-fns";
 import { CalendarIcon, ChevronLeft } from "lucide-react";
 import { cn } from "@/shared/utils/tailwind";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -469,28 +476,31 @@ const Schedules = () => {
                       : ""}
                   </TableCell>
                   <TableCell className="text-right">
-                  {schedule.filled_slot === 0 && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleEditSchedule(schedule)}
-                    >
-                      <Pencil1Icon className="h-4 w-4" />
-                    </Button>
-                  )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeleteSchedule(schedule.id!)}
-                    >
-                      <TrashIcon className="h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-gray-100">
+                          <MoreHorizontal className="h-4 w-4 text-gray-500" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-white border-gray-200">
+                        {schedule.filled_slot === 0 && (
+                          <DropdownMenuItem onClick={() => handleEditSchedule(schedule)} className="hover:bg-gray-50 text-gray-700 cursor-pointer">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => handleDeleteSchedule(schedule.id!)} className="hover:bg-red-50 text-red-600 focus:text-red-600 cursor-pointer">
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
+                <TableCell colSpan={7} className="h-24 text-center">
                   No schedules found for this course type.
                 </TableCell>
               </TableRow>
