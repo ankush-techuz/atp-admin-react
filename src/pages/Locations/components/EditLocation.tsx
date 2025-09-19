@@ -151,19 +151,21 @@ const EditLocation: React.FC<EditLocationProps> = ({ isOpen, onClose, onSuccess,
 
               <FormField
                 control={form.control}
-                name="landing_info"
+                name="landing_info"                
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="pb-7">
                     <FormLabel className="text-base font-medium text-gray-900">Landing Info</FormLabel>
                     <FormControl>
-                      <ReactQuill
-                        theme="snow"
-                        value={field.value}
-                        onChange={field.onChange}
-                        modules={quillModules}
-                        formats={quillFormats}
-                        className="h-48 mb-10"
-                      />
+                      <div className="h-40 mb-10">
+                        <ReactQuill
+                          theme="snow"
+                          value={field.value}
+                          onChange={field.onChange}
+                          modules={quillModules}
+                          formats={quillFormats}
+                          className="h-full"
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage className="text-sm text-red-600" />
                   </FormItem>
@@ -177,14 +179,16 @@ const EditLocation: React.FC<EditLocationProps> = ({ isOpen, onClose, onSuccess,
                   <FormItem>
                     <FormLabel className="text-base font-medium text-gray-900">Local Tips</FormLabel>
                     <FormControl>
-                      <ReactQuill
-                        theme="snow"
-                        value={field.value}
-                        onChange={field.onChange}
-                        modules={quillModulesLocalTips}
-                        formats={quillFormatsLocalTips}
-                        className="h-48 mb-10"
-                      />
+                      <div className="h-48 mb-10">
+                        <ReactQuill
+                          theme="snow"
+                          value={field.value}
+                          onChange={field.onChange}
+                          modules={quillModulesLocalTips}
+                          formats={quillFormatsLocalTips}
+                          className="h-full"
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage className="text-sm text-red-600" />
                   </FormItem>
