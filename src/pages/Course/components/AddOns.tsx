@@ -668,12 +668,12 @@ const AddOns = () => {
               />
 
               {/* Location Dropdown - Conditionally rendered */}
-              {addOnForm.watch("course_type") &&
+              {/* {addOnForm.watch("course_type") &&
                 courseTypes.find(
                   (type) =>
                     Number(type.id) === Number(addOnForm.watch("course_type")) &&
                     type.name.trim().toLowerCase() === "time building"
-                ) && (
+                ) && ( */}
                   <FormField
                     control={addOnForm.control}
                     name="location_id"
@@ -711,7 +711,6 @@ const AddOns = () => {
                       </FormItem>
                     )}
                   />
-                )}
 
               <DialogFooter>
                 <Button type="submit">Save changes</Button>

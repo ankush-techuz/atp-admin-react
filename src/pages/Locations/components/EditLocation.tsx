@@ -12,6 +12,7 @@ import { LOCATION_ADD_EDIT_URL } from '@/shared/services/reqUrl.service';
 import { locationFormSchema, LocationFormData } from '../schema';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import { Textarea } from '@/components/ui/textarea';
 
 interface LocationData {
   id?: string;
@@ -90,27 +91,9 @@ const EditLocation: React.FC<EditLocationProps> = ({ isOpen, onClose, onSuccess,
     }
   };
 
-  const quillModules = {
-    toolbar: [
-      [{ 'header': [1, 2, false] }],
-      ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-      [{ 'list': 'ordered' }, { 'list': 'bullet' }, { 'indent': '-1' }, { 'indent': '+1' }],
-      ['link', 'image'],
-      ['clean']
-    ],
-  };
-
-  const quillFormats = [
-    'header',
-    'bold', 'italic', 'underline', 'strike', 'blockquote',
-    'list', 'bullet', 'indent',
-    'link', 'image'
-  ];
-
   const quillModulesLocalTips = {
     toolbar: [
-      [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-      ['clean']
+      [{ 'list': 'ordered' }, { 'list': 'bullet' }]
     ],
   };
 
@@ -153,17 +136,14 @@ const EditLocation: React.FC<EditLocationProps> = ({ isOpen, onClose, onSuccess,
                 control={form.control}
                 name="landing_info"                
                 render={({ field }) => (
-                  <FormItem className="pb-7">
+                  <FormItem >
                     <FormLabel className="text-base font-medium text-gray-900">Landing Info</FormLabel>
                     <FormControl>
-                      <div className="h-40 mb-10">
-                        <ReactQuill
-                          theme="snow"
-                          value={field.value}
-                          onChange={field.onChange}
-                          modules={quillModules}
-                          formats={quillFormats}
-                          className="h-full"
+                      <div className="h-24 mb-10">
+                        <Textarea
+                          placeholder="Enter a brief description about the course"
+                          {...field}
+                          className="min-h-[100px] text-base text-gray-900 placeholder:text-gray-500 border-gray-300 focus:border-primary/50 focus:ring-primary/25"
                         />
                       </div>
                     </FormControl>

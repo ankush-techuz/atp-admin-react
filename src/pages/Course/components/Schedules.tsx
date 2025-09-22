@@ -52,7 +52,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { format, startOfToday, startOfDay, isBefore, isAfter } from "date-fns";
+import { format, startOfToday, startOfDay, isBefore, isAfter, addDays } from "date-fns";
 import { CalendarIcon, ChevronLeft } from "lucide-react";
 import { cn } from "@/shared/utils/tailwind";
 import {
@@ -411,6 +411,7 @@ const Schedules = () => {
   };
 
   const today = startOfToday();
+  const minStartDate = addDays(today, 7); // Dates must be at least 7 days from today
   const startDateStr = scheduleForm.watch("start_date");
   const endDateStr = scheduleForm.watch("end_date");
   const bookingEndDateStr = scheduleForm.watch("booking_end_date");
@@ -720,10 +721,10 @@ const Schedules = () => {
                               if (
                                 selected &&
                                 d.getTime() === selected.getTime()
-                              )
+                                )
                                 return false; // allow current value
 
-                              if (isBefore(d, today)) return true; // disallow past dates
+                              if (isBefore(d, minStartDate)) return true; // disallow dates before 7 days from today
                               // if (endDateStr) {
                               //   const e = startOfDay(new Date(endDateStr));
                               //   if (!isBefore(d, e)) return true;
