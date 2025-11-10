@@ -88,9 +88,9 @@ const AllBooking = () => {
     setLoading(true);
     try {
       let url = `${reqUrl.BOOKING_CSV_DATA_URL}?page=${currentPage}&perPage=${itemsPerPage}`;
-      if (selectedCourse) {
-        url += `&course_id=${selectedCourse}`;
-      }
+      // if (selectedCourse) {
+      //  url += `&course_id=${selectedCourse}`;
+      // }
       if (selectedUser) {
         url += `&user_id=${selectedUser}`;
       }
